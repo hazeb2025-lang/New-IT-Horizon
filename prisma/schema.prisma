@@ -1,0 +1,195 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CourseCategory {
+  theoretical
+  practical
+}
+
+enum CourseStatus {
+  pending
+  in_progress
+  completed
+}
+
+enum WeekDay {
+  sunday
+  monday
+  tuesday
+  wednesday
+  thursday
+  saturday
+}
+
+enum ExamPeriod {
+  monthly
+  final
+}
+
+enum AttachmentKind {
+  pdf
+  image
+}
+
+model Student {
+  id           String                  @id @default(uuid()) @db.Uuid
+  username     String                  @unique @db.VarChar(32)
+  displayName  String                  @db.VarChar(120)
+  passwordHash String
+  salt         String
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+  progress     StudentCourseProgress[]
+
+  @@map("students")
+}
+
+model Supervisor {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  displayName  String   @db.VarChar(120)
+  passwordHash String
+  salt         String
+  claimedAt    DateTime @default(now())
+
+  @@map("supervisors")
+}
+
+model Course {
+  id                 String                  @id
+  code               String                  @unique @db.VarChar(32)
+  title              String
+  englishTitle       String
+  category           CourseCategory
+  year               Int
+  semester           Int
+  credits            Int
+  status             CourseStatus             @default(pending)
+  progress           Int                     @default(0)
+  description        String                  @default("")
+  roomNumber         String?
+  labLocation        String?
+  tools              String[]                @default([])
+  isCustom           Boolean                 @default(false)
+  syllabus           CourseSyllabusItem[]
+  attachments        CourseAttachment[]
+  prerequisites      CoursePrerequisite[]    @relation("CoursePrerequisites")
+  requiredBy         CoursePrerequisite[]    @relation("CourseDependents")
+  weeklySchedule     WeeklySchedule[]
+  exams              ExamSchedule[]
+  studentProgress    StudentCourseProgress[]
+
+  @@index([year, semester])
+  @@map("courses")
+}
+
+model CoursePrerequisite {
+  courseId       String
+  prerequisiteId String
+  course         Course @relation("CoursePrerequisites", fields: [courseId], references: [id], onDelete: Cascade)
+  prerequisite   Course @relation("CourseDependents", fields: [prerequisiteId], references: [id], onDelete: Cascade)
+
+  @@id([courseId, prerequisiteId])
+  @@map("course_prerequisites")
+}
+
+model CourseSyllabusItem {
+  id        String                     @id
+  courseId  String
+  title     String
+  position  Int
+  completed Boolean                    @default(false)
+  course    Course                     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  completedBy StudentSyllabusCompletion[]
+
+  @@unique([courseId, position])
+  @@map("course_syllabus_items")
+}
+
+model StudentCourseProgress {
+  studentId   String       @db.Uuid
+  courseId    String
+  status      CourseStatus @default(pending)
+  progress    Int          @default(0)
+  gradePoints Float?
+  notes       String?
+  updatedAt   DateTime     @updatedAt
+  student     Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  syllabus    StudentSyllabusCompletion[]
+
+  @@id([studentId, courseId])
+  @@index([courseId])
+  @@map("student_course_progress")
+}
+
+model StudentSyllabusCompletion {
+  studentId      String   @db.Uuid
+  courseId       String
+  syllabusItemId String
+  completed      Boolean  @default(false)
+  progress       StudentCourseProgress @relation(fields: [studentId, courseId], references: [studentId, courseId], onDelete: Cascade)
+  syllabusItem   CourseSyllabusItem @relation(fields: [syllabusItemId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, syllabusItemId])
+  @@index([courseId])
+  @@map("student_syllabus_completions")
+}
+
+model CourseAttachment {
+  id         String         @id
+  courseId   String
+  kind       AttachmentKind
+  name       String
+  mimeType   String?
+  size       Int
+  storageKey String
+  addedAt    DateTime       @default(now())
+  course     Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId, kind])
+  @@map("course_attachments")
+}
+
+model WeeklySchedule {
+  id              String         @id @default(cuid())
+  courseId        String?
+  courseCode      String         @db.VarChar(32)
+  courseTitle     String
+  category        CourseCategory
+  day             WeekDay
+  startTime       String         @db.VarChar(5)
+  endTime         String         @db.VarChar(5)
+  location        String?
+  instructorOrNote String?
+  course          Course?        @relation(fields: [courseId], references: [id], onDelete: SetNull)
+
+  @@index([day, startTime])
+  @@index([courseId])
+  @@map("weekly_schedules")
+}
+
+model ExamSchedule {
+  id          String         @id @default(cuid())
+  period      ExamPeriod
+  courseId    String?
+  courseCode  String         @db.VarChar(32)
+  courseTitle String
+  category    CourseCategory
+  examDate    DateTime       @db.Date
+  startTime   String         @db.VarChar(5)
+  endTime     String         @db.VarChar(5)
+  location    String?
+  seatOrGroup String?
+  course      Course?        @relation(fields: [courseId], references: [id], onDelete: SetNull)
+
+  @@index([examDate, startTime])
+  @@index([courseId])
+  @@map("exam_schedules")
+}

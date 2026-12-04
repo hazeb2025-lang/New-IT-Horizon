@@ -1,0 +1,1181 @@
+{
+  "courses": [
+    {
+      "id": "it-101",
+      "code": "IT101",
+      "title": "مقدمة في تقنية المعلومات والحوسبة",
+      "englishTitle": "Introduction to Information Technology",
+      "category": "theoretical",
+      "year": 1,
+      "semester": 1,
+      "credits": 3,
+      "status": "completed",
+      "progress": 100,
+      "gradePoints": 4,
+      "description": "دراسة المفاهيم الأساسية لأنظمة الحاسوب، تمثيل البيانات الثنائية، مكونات العتاد والبرمجيات، وبنية الأنظمة الرقمية.",
+      "syllabus": [
+        {
+          "id": "it101-1",
+          "title": "تاريخ الحوسبة ومعمارية فون نيومان",
+          "completed": true
+        },
+        {
+          "id": "it101-2",
+          "title": "أنظمة العد (الثنائي، الثماني، الست عشري)",
+          "completed": true
+        },
+        {
+          "id": "it101-3",
+          "title": "أساسيات البرمجيات ونظم التشغيل",
+          "completed": true
+        },
+        {
+          "id": "it101-4",
+          "title": "مبادئ الشبكات والإنترنت والأمن الرقمي",
+          "completed": true
+        }
+      ],
+      "notes": "تم اجتياز المادة بتقدير ممتاز — مراجعة أنظمة العد مفيدة لمادة التصميم المنطقي.",
+      "roomNumber": "A-101"
+    },
+    {
+      "id": "cs-102",
+      "code": "CS102",
+      "title": "عملي أساسيات البرمجة (++C)",
+      "englishTitle": "Programming Fundamentals Lab",
+      "category": "practical",
+      "year": 1,
+      "semester": 1,
+      "credits": 3,
+      "status": "completed",
+      "progress": 100,
+      "gradePoints": 3.7,
+      "description": "تطبيق عملي لكتابة الخوارزميات البرمجية، المتغيرات، جمل التحكم، الدوال، والمصفوفات باستخدام لغة ++C.",
+      "labLocation": "قاعة عملي البرمجة A1",
+      "tools": [
+        "C++",
+        "GCC",
+        "VS Code"
+      ],
+      "syllabus": [
+        {
+          "id": "cs102-1",
+          "title": "إعداد بيئة التطوير وكتابة أول برنامج",
+          "completed": true
+        },
+        {
+          "id": "cs102-2",
+          "title": "الحلقات التكرارية والشروط المنطقية",
+          "completed": true
+        },
+        {
+          "id": "cs102-3",
+          "title": "الدوال وتمرير المعاملات والمؤشرات",
+          "completed": true
+        },
+        {
+          "id": "cs102-4",
+          "title": "المصفوفات ومعالجة الملفات النصية",
+          "completed": true
+        }
+      ]
+    },
+    {
+      "id": "math-103",
+      "code": "MATH103",
+      "title": "الرياضيات المتقطعة لتقنية المعلومات",
+      "englishTitle": "Discrete Mathematics",
+      "category": "theoretical",
+      "year": 1,
+      "semester": 1,
+      "credits": 3,
+      "status": "completed",
+      "progress": 100,
+      "gradePoints": 3.7,
+      "description": "المنطق الرياضي، نظرية المجموعات، العلاقات والدوال، التوافيق، ونظرية الرسوم البيانية (Graph Theory).",
+      "syllabus": [
+        {
+          "id": "math103-1",
+          "title": "المنطق الرياضي وجداول الصواب",
+          "completed": true
+        },
+        {
+          "id": "math103-2",
+          "title": "المجموعات والعلاقات والتكافؤ",
+          "completed": true
+        },
+        {
+          "id": "math103-3",
+          "title": "الاستقراء الرياضي والعد التوافقي",
+          "completed": true
+        },
+        {
+          "id": "math103-4",
+          "title": "مقدمة في نظرية الرسوم البيانية والأشجار",
+          "completed": true
+        }
+      ],
+      "roomNumber": "A-102"
+    },
+    {
+      "id": "cs-104",
+      "code": "CS104",
+      "title": "البرمجة كائنية التوجه (OOP)",
+      "englishTitle": "Object-Oriented Programming",
+      "category": "theoretical",
+      "year": 1,
+      "semester": 2,
+      "credits": 3,
+      "status": "completed",
+      "progress": 100,
+      "gradePoints": 4,
+      "description": "مفاهيم الأصناف والكائنات، التغليف، الوراثة، تعدد الأشكال (Polymorphism)، وتصميم البرمجيات الكائنية.",
+      "prerequisite": "CS102",
+      "syllabus": [
+        {
+          "id": "cs104-1",
+          "title": "الأصناف والكائنات والمنشئات",
+          "completed": true
+        },
+        {
+          "id": "cs104-2",
+          "title": "التغليف ومحددات الوصول",
+          "completed": true
+        },
+        {
+          "id": "cs104-3",
+          "title": "الوراثة وتعدد الأشكال والواجهات",
+          "completed": true
+        },
+        {
+          "id": "cs104-4",
+          "title": "معالجة الاستثناءات ومبادئ SOLID",
+          "completed": true
+        }
+      ],
+      "roomNumber": "A-105"
+    },
+    {
+      "id": "cs-105",
+      "code": "CS105",
+      "title": "عملي البرمجة كائنية التوجه (Java)",
+      "englishTitle": "OOP Practical Lab",
+      "category": "practical",
+      "year": 1,
+      "semester": 2,
+      "credits": 2,
+      "status": "completed",
+      "progress": 100,
+      "gradePoints": 3.7,
+      "description": "تطبيقات عملية لبناء أنظمة برمجية متكاملة باستخدام Java وتطبيق أنماط التصميم الكائنية وواجهات المستخدم.",
+      "prerequisite": "CS102",
+      "labLocation": "قاعة عملي البرمجة B2",
+      "tools": [
+        "Java 21",
+        "IntelliJ IDEA",
+        "JUnit"
+      ],
+      "syllabus": [
+        {
+          "id": "cs105-1",
+          "title": "بناء أصناف مترابطة وإدارة الذاكرة",
+          "completed": true
+        },
+        {
+          "id": "cs105-2",
+          "title": "تطبيق الوراثة والواجهات في مشروع مصغر",
+          "completed": true
+        },
+        {
+          "id": "cs105-3",
+          "title": "استخدام المجموعات (Collections) والملفات",
+          "completed": true
+        },
+        {
+          "id": "cs105-4",
+          "title": "اختبار الوحدات البرمجية باستخدام JUnit",
+          "completed": true
+        }
+      ]
+    },
+    {
+      "id": "it-106",
+      "code": "IT106",
+      "title": "عملي التصميم المنطقي والدوائر الرقمية",
+      "englishTitle": "Digital Logic Design Lab",
+      "category": "practical",
+      "year": 1,
+      "semester": 2,
+      "credits": 2,
+      "status": "in_progress",
+      "progress": 75,
+      "description": "تجارب عملية في بناء البوابات المنطقية، الجبر البولياني، الدوائر التوافقية والتتابعية، والعدادات الرقمية.",
+      "labLocation": "قاعة عملي العتاد الرقمي 1",
+      "tools": [
+        "Logisim",
+        "Breadboard",
+        "TTL 74xx"
+      ],
+      "syllabus": [
+        {
+          "id": "it106-1",
+          "title": "اختبار البوابات المنطقية الأساسية AND/OR/XOR",
+          "completed": true
+        },
+        {
+          "id": "it106-2",
+          "title": "تصميم دائرة الجامع الكامل (Full Adder)",
+          "completed": true
+        },
+        {
+          "id": "it106-3",
+          "title": "بناء وحدات Multiplexer و Decoder",
+          "completed": true
+        },
+        {
+          "id": "it106-4",
+          "title": "تصميم العدادات التزامنية بالقلابات (Flip-Flops)",
+          "completed": false
+        }
+      ],
+      "notes": "تبقى تجربة العدادات التزامنية الأسبوع القادم."
+    },
+    {
+      "id": "cs-201",
+      "code": "CS201",
+      "title": "هياكل البيانات والخوارزميات",
+      "englishTitle": "Data Structures & Algorithms",
+      "category": "theoretical",
+      "year": 2,
+      "semester": 1,
+      "credits": 3,
+      "status": "in_progress",
+      "progress": 60,
+      "description": "تحليل التعقيد الزمني والمكاني (Big-O)، القوائم المترابطة، المكدسات، الأرتال، الأشجار، وخوارزميات الفرز والبحث.",
+      "prerequisite": "CS104",
+      "syllabus": [
+        {
+          "id": "cs201-1",
+          "title": "تحليل الخوارزميات والتعقيد الحسابي Big-O",
+          "completed": true
+        },
+        {
+          "id": "cs201-2",
+          "title": "القوائم المترابطة والمكدسات والأرتال",
+          "completed": true
+        },
+        {
+          "id": "cs201-3",
+          "title": "أشجار البحث الثنائية وأشجار AVL",
+          "completed": true
+        },
+        {
+          "id": "cs201-4",
+          "title": "خوارزميات الفرز السريع وجداول التجزئة (Hashing)",
+          "completed": false
+        },
+        {
+          "id": "cs201-5",
+          "title": "خوارزميات الرسوم البيانية (BFS / DFS / Dijkstra)",
+          "completed": false
+        }
+      ],
+      "roomNumber": "B-204"
+    },
+    {
+      "id": "db-202",
+      "code": "DB202",
+      "title": "مفاهيم ونظم قواعد البيانات",
+      "englishTitle": "Database Systems",
+      "category": "theoretical",
+      "year": 2,
+      "semester": 1,
+      "credits": 3,
+      "status": "in_progress",
+      "progress": 50,
+      "description": "نمذجة البيانات (ER Model)، النموذج العلائقي، التطبيع (Normalization)، الجبر العلائقي، وإدارة المعاملات.",
+      "prerequisite": "IT101",
+      "syllabus": [
+        {
+          "id": "db202-1",
+          "title": "معمارية نظم قواعد البيانات ومخططات ER",
+          "completed": true
+        },
+        {
+          "id": "db202-2",
+          "title": "التحويل إلى الجداول العلائقية والجبر العلائقي",
+          "completed": true
+        },
+        {
+          "id": "db202-3",
+          "title": "قواعد التطبيع (1NF, 2NF, 3NF, BCNF)",
+          "completed": false
+        },
+        {
+          "id": "db202-4",
+          "title": "الفهرسة وإدارة المعاملات (ACID)",
+          "completed": false
+        }
+      ],
+      "roomNumber": "A-108"
+    },
+    {
+      "id": "db-203",
+      "code": "DB203",
+      "title": "عملي قواعد البيانات ولغة SQL",
+      "englishTitle": "SQL & Relational Databases Lab",
+      "category": "practical",
+      "year": 2,
+      "semester": 1,
+      "credits": 2,
+      "status": "in_progress",
+      "progress": 50,
+      "description": "تنفيذ عملي لإنشاء الجداول، الاستعلامات المعقدة (Joins)، الدوال التجميعية، المشغلات (Triggers)، وإدارة قواعد PostgreSQL.",
+      "labLocation": "قاعة عملي نظم المعلومات 3",
+      "tools": [
+        "PostgreSQL",
+        "pgAdmin",
+        "SQL"
+      ],
+      "syllabus": [
+        {
+          "id": "db203-1",
+          "title": "أوامر تعريف البيانات DDL وإنشاء القيود",
+          "completed": true
+        },
+        {
+          "id": "db203-2",
+          "title": "الاستعلامات والربط المتعدد (INNER/LEFT JOIN)",
+          "completed": true
+        },
+        {
+          "id": "db203-3",
+          "title": "الاستعلامات الفرعية والمناظر (Views)",
+          "completed": false
+        },
+        {
+          "id": "db203-4",
+          "title": "كتابة الإجراءات المخزنة والمشغلات (Triggers)",
+          "completed": false
+        }
+      ]
+    },
+    {
+      "id": "web-204",
+      "code": "WEB204",
+      "title": "عملي تطوير واجهات الويب التفاعلية",
+      "englishTitle": "Frontend Web Development Lab",
+      "category": "practical",
+      "year": 2,
+      "semester": 2,
+      "credits": 3,
+      "status": "in_progress",
+      "progress": 80,
+      "description": "بناء مواقع ويب متجاوبة وتفاعلية باستخدام HTML5 الدلالي، CSS Grid/Flexbox، ولغة TypeScript/JavaScript الحديثة.",
+      "labLocation": "قاعة عملي تطوير الويب C1",
+      "tools": [
+        "HTML5",
+        "Tailwind CSS",
+        "TypeScript",
+        "React"
+      ],
+      "syllabus": [
+        {
+          "id": "web204-1",
+          "title": "بناء هيكل الصفحة الدلالي وإمكانية الوصول",
+          "completed": true
+        },
+        {
+          "id": "web204-2",
+          "title": "التخطيط المتجاوب باستخدام Flexbox و Grid",
+          "completed": true
+        },
+        {
+          "id": "web204-3",
+          "title": "التعامل مع DOM والأحداث غير المتزامنة (Fetch API)",
+          "completed": true
+        },
+        {
+          "id": "web204-4",
+          "title": "تطوير تطبيق تفاعلي متكامل المكونات",
+          "completed": true
+        },
+        {
+          "id": "web204-5",
+          "title": "المشروع العملي النهائي والنشر",
+          "completed": false
+        }
+      ]
+    },
+    {
+      "id": "net-205",
+      "code": "NET205",
+      "title": "مبادئ شبكات الحاسوب وبروتوكولاتها",
+      "englishTitle": "Computer Networks Fundamentals",
+      "category": "theoretical",
+      "year": 2,
+      "semester": 2,
+      "credits": 3,
+      "status": "pending",
+      "progress": 0,
+      "description": "دراسة طبقات نموذج OSI و TCP/IP، العنونة المنطقية IPv4/IPv6، التوجيه، وبروتوكولات الطبقة التطبيقية مثل HTTP و DNS.",
+      "prerequisite": "IT101",
+      "syllabus": [
+        {
+          "id": "net205-1",
+          "title": "طبقات الشبكة ونموذجي OSI و TCP/IP",
+          "completed": false
+        },
+        {
+          "id": "net205-2",
+          "title": "عنونة IPv4 وتقسيم الشبكات الفرعية (Subnetting)",
+          "completed": false
+        },
+        {
+          "id": "net205-3",
+          "title": "بروتوكولات النقل TCP و UDP والتحكم بالتدفق",
+          "completed": false
+        },
+        {
+          "id": "net205-4",
+          "title": "بروتوكولات التوجيه وبنية DNS و HTTP",
+          "completed": false
+        }
+      ],
+      "roomNumber": "B-206"
+    },
+    {
+      "id": "os-206",
+      "code": "OS206",
+      "title": "نظم التشغيل ومعمارية المعالجات",
+      "englishTitle": "Operating Systems Theory",
+      "category": "theoretical",
+      "year": 2,
+      "semester": 2,
+      "credits": 3,
+      "status": "pending",
+      "progress": 0,
+      "description": "إدارة العمليات والخيوط (Threads)، جدولة المعالج، التزامن والاختناقات (Deadlocks)، وإدارة الذاكرة الافتراضية.",
+      "prerequisite": "CS201",
+      "syllabus": [
+        {
+          "id": "os206-1",
+          "title": "بنية نواة نظام التشغيل واستدعاءات النظام",
+          "completed": false
+        },
+        {
+          "id": "os206-2",
+          "title": "خوارزميات جدولة المعالج وإدارة العمليات",
+          "completed": false
+        },
+        {
+          "id": "os206-3",
+          "title": "التزامن والإشارات ومعالجة الاختناقات",
+          "completed": false
+        },
+        {
+          "id": "os206-4",
+          "title": "الذاكرة الافتراضية والتصفح (Paging) وأنظمة الملفات",
+          "completed": false
+        }
+      ],
+      "roomNumber": "B-208"
+    },
+    {
+      "id": "se-301",
+      "code": "SE301",
+      "title": "هندسة البرمجيات وإدارة المشاريع",
+      "englishTitle": "Software Engineering & Agile",
+      "category": "theoretical",
+      "year": 3,
+      "semester": 1,
+      "credits": 3,
+      "status": "pending",
+      "progress": 0,
+      "description": "دورة حياة تطوير البرمجيات، جمع وتحليل المتطلبات، مخططات UML، منهجيات Agile و Scrum، وضمان جودة البرمجيات.",
+      "prerequisite": "CS104",
+      "syllabus": [
+        {
+          "id": "se301-1",
+          "title": "نماذج تطوير البرمجيات ومنهجية Scrum",
+          "completed": false
+        },
+        {
+          "id": "se301-2",
+          "title": "توثيق المتطلبات وبناء مخططات UML",
+          "completed": false
+        },
+        {
+          "id": "se301-3",
+          "title": "تصميم المعمارية البرمجية وأنماط التصميم",
+          "completed": false
+        },
+        {
+          "id": "se301-4",
+          "title": "استراتيجيات الاختبار وضمان الجودة QA",
+          "completed": false
+        }
+      ],
+      "roomNumber": "C-301"
+    },
+    {
+      "id": "net-302",
+      "code": "NET302",
+      "title": "عملي توجيه وتبديل الشبكات (Cisco)",
+      "englishTitle": "Network Routing & Switching Lab",
+      "category": "practical",
+      "year": 3,
+      "semester": 1,
+      "credits": 2,
+      "status": "pending",
+      "progress": 0,
+      "description": "إعداد وبرمجة الموجهات والمبدلات عبر سطر الأوامر، تقسيم الشبكات VLANs، وبروتوكولات التوجيه OSPF، وتحليل الحزم.",
+      "prerequisite": "NET205",
+      "labLocation": "قاعة عملي سيسكو للشبكات 2",
+      "tools": [
+        "Cisco Packet Tracer",
+        "Wireshark",
+        "IOS CLI"
+      ],
+      "syllabus": [
+        {
+          "id": "net302-1",
+          "title": "التهيئة الأولية للمبدلات وإعداد VLANs و Trunking",
+          "completed": false
+        },
+        {
+          "id": "net302-2",
+          "title": "التوجيه بين الشبكات (Inter-VLAN Routing)",
+          "completed": false
+        },
+        {
+          "id": "net302-3",
+          "title": "إعداد التوجيه الديناميكي OSPF وقوائم التحكم ACL",
+          "completed": false
+        },
+        {
+          "id": "net302-4",
+          "title": "التقاط وتحليل حزم الشبكة باستخدام Wireshark",
+          "completed": false
+        }
+      ]
+    },
+    {
+      "id": "web-303",
+      "code": "WEB303",
+      "title": "عملي برمجة الخوادم وواجهات API",
+      "englishTitle": "Backend & REST APIs Lab",
+      "category": "practical",
+      "year": 3,
+      "semester": 1,
+      "credits": 3,
+      "status": "pending",
+      "progress": 0,
+      "description": "تطوير خدمات الخادم (Backend)، بناء واجهات RESTful APIs، المصادقة عبر JWT، وربط الخادم بقواعد البيانات.",
+      "prerequisite": "WEB204",
+      "labLocation": "قاعة عملي تطوير الويب C2",
+      "tools": [
+        "Node.js",
+        "Express",
+        "PostgreSQL",
+        "Postman"
+      ],
+      "syllabus": [
+        {
+          "id": "web303-1",
+          "title": "بناء خادم Express وإدارة المسارات والوسطاء",
+          "completed": false
+        },
+        {
+          "id": "web303-2",
+          "title": "تطبيق عمليات CRUD مع قاعدة بيانات علائقية",
+          "completed": false
+        },
+        {
+          "id": "web303-3",
+          "title": "المصادقة وتأمين الواجهات البرمجية باستخدام JWT",
+          "completed": false
+        },
+        {
+          "id": "web303-4",
+          "title": "توثيق واختبار الواجهات عبر Postman",
+          "completed": false
+        }
+      ]
+    },
+    {
+      "id": "sec-304",
+      "code": "SEC304",
+      "title": "أساسيات الأمن السيبراني والتشفير",
+      "englishTitle": "Cybersecurity & Cryptography",
+      "category": "theoretical",
+      "year": 3,
+      "semester": 2,
+      "credits": 3,
+      "status": "pending",
+      "progress": 0,
+      "description": "مبادئ سرية وسلامة وتوافر البيانات، التشفير المتماثل وغير المتماثل (AES/RSA)، البنية التحتية للمفاتيح، وتحليل التهديدات.",
+      "prerequisite": "NET205",
+      "syllabus": [
+        {
+          "id": "sec304-1",
+          "title": "نموذج CIA وتصنيف الثغرات والهجمات السيبرانية",
+          "completed": false
+        },
+        {
+          "id": "sec304-2",
+          "title": "خوارزميات التشفير المتماثل وغير المتماثل",
+          "completed": false
+        },
+        {
+          "id": "sec304-3",
+          "title": "دوال التجزئة والتوقيع الرقمي والشهادات SSL/TLS",
+          "completed": false
+        },
+        {
+          "id": "sec304-4",
+          "title": "أمن تطبيقات الويب وقائمة OWASP Top 10",
+          "completed": false
+        }
+      ],
+      "roomNumber": "C-304"
+    },
+    {
+      "id": "os-305",
+      "code": "OS305",
+      "title": "عملي إدارة أنظمة Linux والخوادم",
+      "englishTitle": "Linux System Administration Lab",
+      "category": "practical",
+      "year": 3,
+      "semester": 2,
+      "credits": 2,
+      "status": "pending",
+      "progress": 0,
+      "description": "إتقان سطر أوامر Linux، إدارة الصلاحيات والخدمات (systemd)، برمجة سكربتات Bash، وإعداد خوادم الويب والجدران النارية.",
+      "prerequisite": "OS206",
+      "labLocation": "قاعة عملي النظم المفتوحة D1",
+      "tools": [
+        "Ubuntu Server",
+        "Bash",
+        "Nginx",
+        "SSH"
+      ],
+      "syllabus": [
+        {
+          "id": "os305-1",
+          "title": "التنقل في نظام الملفات وإدارة المستخدمين والصلاحيات",
+          "completed": false
+        },
+        {
+          "id": "os305-2",
+          "title": "كتابة نصوص Bash لأتمتة النسخ الاحتياطي",
+          "completed": false
+        },
+        {
+          "id": "os305-3",
+          "title": "إدارة العمليات والخدمات وجدولة المهام Cron",
+          "completed": false
+        },
+        {
+          "id": "os305-4",
+          "title": "إعداد خادم Nginx وتكوين الجدار الناري UFW",
+          "completed": false
+        }
+      ]
+    },
+    {
+      "id": "mob-306",
+      "code": "MOB306",
+      "title": "عملي تطوير تطبيقات الهواتف الذكية",
+      "englishTitle": "Mobile App Development Lab",
+      "category": "practical",
+      "year": 3,
+      "semester": 2,
+      "credits": 3,
+      "status": "pending",
+      "progress": 0,
+      "description": "تصميم وبرمجة تطبيقات الهواتف متعددة المنصات، إدارة الحالة والتنقل، والتخزين المحلي واستهلاك البيانات السحابية.",
+      "prerequisite": "CS104",
+      "labLocation": "قاعة عملي التطبيقات الذكية C3",
+      "tools": [
+        "Flutter",
+        "Dart",
+        "Android Studio"
+      ],
+      "syllabus": [
+        {
+          "id": "mob306-1",
+          "title": "بناء الواجهات المرنة والتنقل بين الشاشات",
+          "completed": false
+        },
+        {
+          "id": "mob306-2",
+          "title": "إدارة الحالة واستهلاك خدمات REST APIs",
+          "completed": false
+        },
+        {
+          "id": "mob306-3",
+          "title": "التخزين المحلي والإشعارات والوصول للمستشعرات",
+          "completed": false
+        },
+        {
+          "id": "mob306-4",
+          "title": "تحسين الأداء وبناء حزمة الإصدار النهائية",
+          "completed": false
+        }
+      ]
+    },
+    {
+      "id": "ai-401",
+      "code": "AI401",
+      "title": "مبادئ الذكاء الاصطناعي وتعلم الآلة",
+      "englishTitle": "Artificial Intelligence & Machine Learning",
+      "category": "theoretical",
+      "year": 4,
+      "semester": 1,
+      "credits": 3,
+      "status": "pending",
+      "progress": 0,
+      "description": "خوارزميات البحث الذكية، تمثيل المعرفة، التعلم الموجه وغير الموجه، الشبكات العصبية، وتقييم النماذج التنبؤية.",
+      "prerequisite": "MATH103",
+      "syllabus": [
+        {
+          "id": "ai401-1",
+          "title": "خوارزميات البحث الاستدلالي (A* و Minimax)",
+          "completed": false
+        },
+        {
+          "id": "ai401-2",
+          "title": "الانحدار الخطي واللوجستي وأشجار القرار",
+          "completed": false
+        },
+        {
+          "id": "ai401-3",
+          "title": "التعلم غير الموجه وخوارزميات التجميع K-Means",
+          "completed": false
+        },
+        {
+          "id": "ai401-4",
+          "title": "مقدمة في الشبكات العصبية والتعلم العميق",
+          "completed": false
+        }
+      ],
+      "roomNumber": "D-401"
+    },
+    {
+      "id": "cld-402",
+      "code": "CLD402",
+      "title": "عملي الحوسبة السحابية والحاويات",
+      "englishTitle": "Cloud Computing & Containers Lab",
+      "category": "practical",
+      "year": 4,
+      "semester": 1,
+      "credits": 3,
+      "status": "pending",
+      "progress": 0,
+      "description": "تطبيق عملي لبناء ونشر الخدمات باستخدام حاويات Docker، تنسيق الحاويات، التكامل المستمر CI/CD، وإدارة الموارد السحابية.",
+      "prerequisite": "OS305",
+      "labLocation": "قاعة عملي الحوسبة السحابية E1",
+      "tools": [
+        "Docker",
+        "Docker Compose",
+        "GitHub Actions",
+        "Kubernetes"
+      ],
+      "syllabus": [
+        {
+          "id": "cld402-1",
+          "title": "كتابة Dockerfile وبناء صور الحاويات المخصصة",
+          "completed": false
+        },
+        {
+          "id": "cld402-2",
+          "title": "ربط الخدمات المتعددة عبر Docker Compose",
+          "completed": false
+        },
+        {
+          "id": "cld402-3",
+          "title": "إعداد خطوط النشر التلقائي CI/CD",
+          "completed": false
+        },
+        {
+          "id": "cld402-4",
+          "title": "نشر تطبيق سحابي ومراقبة الأداء",
+          "completed": false
+        }
+      ]
+    },
+    {
+      "id": "sec-403",
+      "code": "SEC403",
+      "title": "عملي اختبار الاختراق وأمن الشبكات",
+      "englishTitle": "Penetration Testing Lab",
+      "category": "practical",
+      "year": 4,
+      "semester": 1,
+      "credits": 2,
+      "status": "pending",
+      "progress": 0,
+      "description": "محاكاة عملية في بيئة معزولة لفحص الثغرات، تحليل أمن التطبيقات، اكتشاف التسلل، وتوثيق تقارير الحماية.",
+      "prerequisite": "SEC304",
+      "labLocation": "قاعة عملي الأمن السيبراني المعزول",
+      "tools": [
+        "Kali Linux",
+        "Nmap",
+        "Burp Suite",
+        "Metasploit"
+      ],
+      "syllabus": [
+        {
+          "id": "sec403-1",
+          "title": "جمع المعلومات وفحص المنافذ باستخدام Nmap",
+          "completed": false
+        },
+        {
+          "id": "sec403-2",
+          "title": "اختبار ثغرات تطبيقات الويب عبر Burp Suite",
+          "completed": false
+        },
+        {
+          "id": "sec403-3",
+          "title": "تحليل السجلات واكتشاف الهجمات الشبكية",
+          "completed": false
+        },
+        {
+          "id": "sec403-4",
+          "title": "كتابة تقرير تقييم المخاطر والتوصيات الأمنية",
+          "completed": false
+        }
+      ]
+    },
+    {
+      "id": "it-404",
+      "code": "IT404",
+      "title": "أخلاقيات المهنة وحوكمة تقنية المعلومات",
+      "englishTitle": "IT Ethics & Governance",
+      "category": "theoretical",
+      "year": 4,
+      "semester": 2,
+      "credits": 2,
+      "status": "pending",
+      "progress": 0,
+      "description": "الأطر التنظيمية والأخلاقية لقطاع التقنية، حماية خصوصية البيانات، الملكية الفكرية، ومعايير الحوكمة المؤسسية.",
+      "syllabus": [
+        {
+          "id": "it404-1",
+          "title": "المسؤولية المهنية وأخلاقيات البرمجيات والذكاء الاصطناعي",
+          "completed": false
+        },
+        {
+          "id": "it404-2",
+          "title": "تشريعات حماية البيانات والخصوصية الرقمية",
+          "completed": false
+        },
+        {
+          "id": "it404-3",
+          "title": "إطار حوكمة تقنية المعلومات COBIT و ITIL",
+          "completed": false
+        }
+      ],
+      "roomNumber": "D-402"
+    },
+    {
+      "id": "data-405",
+      "code": "DATA405",
+      "title": "عملي هندسة وتحليل البيانات",
+      "englishTitle": "Data Engineering & Analytics Lab",
+      "category": "practical",
+      "year": 4,
+      "semester": 2,
+      "credits": 3,
+      "status": "pending",
+      "progress": 0,
+      "description": "معالجة وتنظيف مجموعات البيانات الكبيرة بلغة Python، بناء خطوط تدفق البيانات ETL، وتصميم لوحات المؤشرات التحليلية.",
+      "prerequisite": "DB203",
+      "labLocation": "قاعة عملي علوم البيانات E2",
+      "tools": [
+        "Python",
+        "Pandas",
+        "SQL",
+        "Jupyter"
+      ],
+      "syllabus": [
+        {
+          "id": "data405-1",
+          "title": "تنظيف ومعالجة البيانات باستخدام Pandas",
+          "completed": false
+        },
+        {
+          "id": "data405-2",
+          "title": "بناء مسارات استخراج وتحويل وتحميل البيانات ETL",
+          "completed": false
+        },
+        {
+          "id": "data405-3",
+          "title": "التمثيل البصري للبيانات واستخراج المؤشرات",
+          "completed": false
+        }
+      ]
+    },
+    {
+      "id": "grad-499",
+      "code": "GRAD499",
+      "title": "مشروع التخرج التطبيقي",
+      "englishTitle": "Capstone Graduation Project",
+      "category": "practical",
+      "year": 4,
+      "semester": 2,
+      "credits": 4,
+      "status": "pending",
+      "progress": 0,
+      "description": "مشروع تقني متكامل يدمج المهارات النظرية والعملية المكتسبة لبناء نظام برمجي أو بنية تحتية تقنية وتوثيقه ومناقشته.",
+      "prerequisite": "SE301",
+      "labLocation": "قاعة عملي مشاريع التخرج",
+      "tools": [
+        "Full-Stack",
+        "Git",
+        "Cloud Deployment"
+      ],
+      "syllabus": [
+        {
+          "id": "grad499-1",
+          "title": "اعتماد المقترح البحثي ودراسة الجدوى التقنية",
+          "completed": false
+        },
+        {
+          "id": "grad499-2",
+          "title": "تحليل المتطلبات وتصميم معمارية النظام",
+          "completed": false
+        },
+        {
+          "id": "grad499-3",
+          "title": "التنفيذ البرمجي واختبار الجودة والأمان",
+          "completed": false
+        },
+        {
+          "id": "grad499-4",
+          "title": "تسليم التقرير النهائي والمناقشة أمام اللجنة",
+          "completed": false
+        }
+      ]
+    }
+  ],
+  "weeklySchedule": [
+    {
+      "id": "sch-1",
+      "courseId": "cs-201",
+      "courseCode": "CS201",
+      "courseTitle": "هياكل البيانات والخوارزميات",
+      "category": "theoretical",
+      "day": "sunday",
+      "startTime": "08:30",
+      "endTime": "10:00",
+      "location": "قاعة B-204",
+      "instructorOrNote": "محاضرة أساسية"
+    },
+    {
+      "id": "sch-2",
+      "courseId": "db-202",
+      "courseCode": "DB202",
+      "courseTitle": "مفاهيم ونظم قواعد البيانات",
+      "category": "theoretical",
+      "day": "sunday",
+      "startTime": "10:30",
+      "endTime": "12:00",
+      "location": "قاعة A-108",
+      "instructorOrNote": "الشعبة 1"
+    },
+    {
+      "id": "sch-3",
+      "courseId": "it-106",
+      "courseCode": "IT106",
+      "courseTitle": "عملي التصميم المنطقي والدوائر الرقمية",
+      "category": "practical",
+      "day": "monday",
+      "startTime": "09:00",
+      "endTime": "11:00",
+      "location": "قاعة عملي العتاد الرقمي 1",
+      "instructorOrNote": "مجموعة أ"
+    },
+    {
+      "id": "sch-4",
+      "courseId": "web-204",
+      "courseCode": "WEB204",
+      "courseTitle": "عملي تطوير واجهات الويب التفاعلية",
+      "category": "practical",
+      "day": "monday",
+      "startTime": "12:30",
+      "endTime": "14:30",
+      "location": "قاعة عملي تطوير الويب C1",
+      "instructorOrNote": "تطبيق عملي"
+    },
+    {
+      "id": "sch-5",
+      "courseId": "cs-201",
+      "courseCode": "CS201",
+      "courseTitle": "هياكل البيانات والخوارزميات",
+      "category": "theoretical",
+      "day": "tuesday",
+      "startTime": "08:30",
+      "endTime": "10:00",
+      "location": "قاعة B-204",
+      "instructorOrNote": "تمارين وحل مسائل"
+    },
+    {
+      "id": "sch-6",
+      "courseId": "db-203",
+      "courseCode": "DB203",
+      "courseTitle": "عملي قواعد البيانات ولغة SQL",
+      "category": "practical",
+      "day": "wednesday",
+      "startTime": "10:00",
+      "endTime": "12:00",
+      "location": "قاعة عملي نظم المعلومات 3",
+      "instructorOrNote": "تطبيق PostgreSQL"
+    },
+    {
+      "id": "sch-7",
+      "courseId": "db-202",
+      "courseCode": "DB202",
+      "courseTitle": "مفاهيم ونظم قواعد البيانات",
+      "category": "theoretical",
+      "day": "thursday",
+      "startTime": "09:00",
+      "endTime": "10:30",
+      "location": "قاعة A-108",
+      "instructorOrNote": "محاضرة مراجعة"
+    }
+  ],
+  "examSchedule": [
+    {
+      "id": "ex-m-1",
+      "period": "monthly",
+      "courseId": "cs-201",
+      "courseCode": "CS201",
+      "courseTitle": "هياكل البيانات والخوارزميات",
+      "category": "theoretical",
+      "examDate": "2026-12-06",
+      "startTime": "09:00",
+      "endTime": "10:30",
+      "location": "قاعة الامتحانات الكبرى B-101",
+      "seatOrGroup": "النصفي الأول — الأشجار والتعقيد الحسابي"
+    },
+    {
+      "id": "ex-m-2",
+      "period": "monthly",
+      "courseId": "it-106",
+      "courseCode": "IT106",
+      "courseTitle": "عملي التصميم المنطقي والدوائر الرقمية",
+      "category": "practical",
+      "examDate": "2026-12-08",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "location": "قاعة عملي العتاد الرقمي 1",
+      "seatOrGroup": "تقييم عملي — الدوائر التوافقية و Logisim"
+    },
+    {
+      "id": "ex-m-3",
+      "period": "monthly",
+      "courseId": "db-202",
+      "courseCode": "DB202",
+      "courseTitle": "مفاهيم ونظم قواعد البيانات",
+      "category": "theoretical",
+      "examDate": "2026-12-10",
+      "startTime": "11:00",
+      "endTime": "12:30",
+      "location": "قاعة A-108",
+      "seatOrGroup": "النصفي الأول — مخططات ER والتطبيع"
+    },
+    {
+      "id": "ex-m-4",
+      "period": "monthly",
+      "courseId": "db-203",
+      "courseCode": "DB203",
+      "courseTitle": "عملي قواعد البيانات ولغة SQL",
+      "category": "practical",
+      "examDate": "2026-12-13",
+      "startTime": "12:00",
+      "endTime": "13:30",
+      "location": "قاعة عملي نظم المعلومات 3",
+      "seatOrGroup": "اختبار تطبيقي على PostgreSQL"
+    },
+    {
+      "id": "ex-m-5",
+      "period": "monthly",
+      "courseId": "web-204",
+      "courseCode": "WEB204",
+      "courseTitle": "عملي تطوير واجهات الويب التفاعلية",
+      "category": "practical",
+      "examDate": "2026-12-15",
+      "startTime": "13:00",
+      "endTime": "14:30",
+      "location": "قاعة عملي تطوير الويب C1",
+      "seatOrGroup": "تسليم واختبار واجهة متجاوبة"
+    },
+    {
+      "id": "ex-f-1",
+      "period": "final",
+      "courseId": "it-106",
+      "courseCode": "IT106",
+      "courseTitle": "عملي التصميم المنطقي والدوائر الرقمية",
+      "category": "practical",
+      "examDate": "2027-01-10",
+      "startTime": "09:00",
+      "endTime": "11:00",
+      "location": "قاعة عملي العتاد الرقمي 1",
+      "seatOrGroup": "المشروع العملي والعدادات التزامنية"
+    },
+    {
+      "id": "ex-f-2",
+      "period": "final",
+      "courseId": "db-203",
+      "courseCode": "DB203",
+      "courseTitle": "عملي قواعد البيانات ولغة SQL",
+      "category": "practical",
+      "examDate": "2027-01-12",
+      "startTime": "10:00",
+      "endTime": "12:00",
+      "location": "قاعة عملي نظم المعلومات 3",
+      "seatOrGroup": "الاختبار العملي النهائي (Triggers & Joins)"
+    },
+    {
+      "id": "ex-f-3",
+      "period": "final",
+      "courseId": "web-204",
+      "courseCode": "WEB204",
+      "courseTitle": "عملي تطوير واجهات الويب التفاعلية",
+      "category": "practical",
+      "examDate": "2027-01-14",
+      "startTime": "11:00",
+      "endTime": "13:00",
+      "location": "قاعة عملي تطوير الويب C1",
+      "seatOrGroup": "مناقشة المشروع النهائي عملياً"
+    },
+    {
+      "id": "ex-f-4",
+      "period": "final",
+      "courseId": "cs-201",
+      "courseCode": "CS201",
+      "courseTitle": "هياكل البيانات والخوارزميات",
+      "category": "theoretical",
+      "examDate": "2027-01-18",
+      "startTime": "09:00",
+      "endTime": "11:30",
+      "location": "المدرج المركزي 1",
+      "seatOrGroup": "شامل المنهج النظري"
+    },
+    {
+      "id": "ex-f-5",
+      "period": "final",
+      "courseId": "db-202",
+      "courseCode": "DB202",
+      "courseTitle": "مفاهيم ونظم قواعد البيانات",
+      "category": "theoretical",
+      "examDate": "2027-01-21",
+      "startTime": "09:00",
+      "endTime": "11:30",
+      "location": "قاعة الامتحانات الكبرى B-101",
+      "seatOrGroup": "شامل المنهج النظري"
+    }
+  ]
+}

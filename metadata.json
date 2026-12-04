@@ -1,0 +1,6 @@
+{
+  "name": "بوابة تخصص تقنية المعلومات | IT Curriculum Tracker",
+  "description": "تطبيق جامعي لمتابعة الخطة الدراسية لتخصص تقنية المعلومات (IT)، يشمل المواد النظرية والعملية مع مؤشرات حالة التقدم والإنجاز.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": []
+}

@@ -1,0 +1,115 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Crisp Cool-Light Canvas & Deep Teal-Slate Neutrals */
+  --color-slate-50: #f4f7f7;
+  --color-slate-100: #e8efef;
+  --color-slate-200: #d5e2e0;
+  --color-slate-300: #b2cac7;
+  --color-slate-400: #7f9f9b;
+  --color-slate-500: #557571;
+  --color-slate-600: #395854;
+  --color-slate-700: #24423e;
+  --color-slate-800: #142f2c;
+  --color-slate-900: #0c2220;
+  --color-slate-950: #071615;
+
+  /* Signature Madrasati Emerald-Teal Primary Accent Scale */
+  --color-sky-50: #eefaf8;
+  --color-sky-100: #d2f3ee;
+  --color-sky-200: #a6e6dc;
+  --color-sky-300: #6cd2c4;
+  --color-sky-400: #33b6a6;
+  --color-sky-500: #0f9687;
+  --color-sky-600: #00796b;
+  --color-sky-700: #006458;
+  --color-sky-800: #005047;
+  --color-sky-900: #043e38;
+  --color-sky-950: #022622;
+}
+
+@layer base {
+  :root {
+    --font-display: 'Cairo', 'IBM Plex Sans Arabic', sans-serif;
+    --font-sans: 'IBM Plex Sans Arabic', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-madrasati-header {
+  background: linear-gradient(135deg, #00897b 0%, #00796b 52%, #005c51 100%);
+}
+
+.dark .bg-madrasati-header {
+  background: linear-gradient(135deg, #0b5d54 0%, #07443e 55%, #042d29 100%);
+}
+
+.bg-it-grid {
+  background-image:
+    linear-gradient(to right, rgba(0, 121, 107, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 121, 107, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.dark .bg-it-grid {
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(15, 150, 135, 0.16) 0%, transparent 52%),
+    linear-gradient(to right, rgba(178, 202, 199, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(178, 202, 199, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+}
+
+.dark .bg-horizon-canvas {
+  background-image: radial-gradient(circle at 12% 8%, rgba(0, 121, 107, 0.22) 0%, transparent 48%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
