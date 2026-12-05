@@ -35,7 +35,7 @@ routes to Prisma is a separate data-migration step.
 ## Deploy to Vercel
 
 The Vercel API function forwards `/api/*` requests to the existing Express
-routes. In the Vercel project settings, add `SUPERVISOR_EMAIL`,
+routes using the rewrite in `vercel.json`. In the Vercel project settings, add `SUPERVISOR_EMAIL`,
 `SUPERVISOR_PASSWORD`, and a stable, random `AUTH_SESSION_SECRET` for each
 environment you deploy, then redeploy. Values in a local `.env` file are not
 automatically available to Vercel functions.
