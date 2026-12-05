@@ -31,11 +31,12 @@ Set `DATABASE_URL` to your PostgreSQL connection string, then run:
 For production, apply committed migrations with `npm run db:deploy`.
 Student accounts are stored in Supabase's `students` table. Apply
 [`supabase/migrations/20261205214500_create_students.sql`](./supabase/migrations/20261205214500_create_students.sql)
-and [`supabase/migrations/20261205215200_create_portal_store.sql`](./supabase/migrations/20261205215200_create_portal_store.sql)
-in the Supabase SQL Editor before using student account or course-management
-features. Student accounts, courses, and schedules are stored in Supabase.
-Student progress/notes, uploaded files, and existing JSON-store contents are
-not migrated automatically and still use local storage.
+and both portal migrations in `supabase/migrations/` in the Supabase SQL Editor
+before using student account or course-management features. Courses,
+weekly schedules, and exams are stored in relational tables. On first read, an
+existing `portal_store` row is copied into those tables. Local `.data` files,
+student progress/notes, and uploaded file contents are not imported and still
+use local storage.
 
 ## Deploy to Vercel
 
@@ -46,6 +47,7 @@ environment you deploy, then redeploy. Values in a local `.env` file are not
 automatically available to Vercel functions.
 
 Also configure `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in Vercel; keep the
-secret key server-side and never expose it with a `VITE_` prefix. Student accounts, course content, and schedules are saved in Supabase and
-survive function restarts. Student progress/notes and uploaded files use
-Vercel's temporary directory and are not durable.
+secret key server-side and never expose it with a `VITE_` prefix. Student
+accounts, course content, and schedules are saved in Supabase and survive
+function restarts. Student progress/notes and uploaded files use Vercel's
+temporary directory and are not durable.

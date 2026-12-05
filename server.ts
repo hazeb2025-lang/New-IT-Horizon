@@ -100,6 +100,57 @@ interface PortalStore {
   examSchedule: ExamScheduleRecord[];
 }
 
+interface PortalCourseRow {
+  id: string;
+  code: string;
+  title: string;
+  english_title: string;
+  category: CourseCategory;
+  year: number;
+  semester: number;
+  credits: number;
+  status: CourseStatus;
+  progress: number;
+  description: string;
+  prerequisite: string | null;
+  room_number: string | null;
+  lab_location: string | null;
+  tools: string[] | null;
+  syllabus: SyllabusItem[] | null;
+  notes: string | null;
+  grade_points: number | null;
+  is_custom: boolean;
+  pdf_attachments: CoursePdfAttachment[] | null;
+  image_attachments: CourseImageAttachment[] | null;
+}
+
+interface PortalScheduleRow {
+  id: string;
+  course_id: string | null;
+  course_code: string;
+  course_title: string;
+  category: CourseCategory;
+  day: WeekDay;
+  start_time: string;
+  end_time: string;
+  location: string | null;
+  instructor_or_note: string | null;
+}
+
+interface PortalExamRow {
+  id: string;
+  period: ExamPeriod;
+  course_id: string | null;
+  course_code: string;
+  course_title: string;
+  category: CourseCategory;
+  exam_date: string;
+  start_time: string;
+  end_time: string;
+  location: string | null;
+  seat_or_group: string | null;
+}
+
 interface StudentCourseProgress {
   status?: CourseStatus;
   progress?: number;
@@ -308,23 +359,10 @@ function respondWithStudentStoreError(res: Response, error: unknown): void {
   });
 }
 
-async function readPortalStore(): Promise<PortalStore> {
-  const { data, error } = await getSupabaseAdminClient()
-    .from('portal_store')
-    .select('payload')
-    .eq('id', 'current')
-    .maybeSingle();
-  if (error) throw error;
-
-  if (!data) {
-    const seeded = loadSeedData();
-    await writePortalStore(seeded);
-    return seeded;
-  }
-
+function normalizePortalStore(value: unknown): PortalStore {
   const parsed =
-    data.payload && typeof data.payload === 'object' && !Array.isArray(data.payload)
-      ? (data.payload as Partial<PortalStore>)
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? (value as Partial<PortalStore>)
       : {};
   const seed = loadSeedData();
   return {
@@ -336,13 +374,224 @@ async function readPortalStore(): Promise<PortalStore> {
   };
 }
 
-async function writePortalStore(store: PortalStore): Promise<void> {
+function mapPortalCourse(row: PortalCourseRow): CourseRecord {
+  return {
+    id: row.id,
+    code: row.code,
+    title: row.title,
+    englishTitle: row.english_title,
+    category: row.category,
+    year: row.year as AcademicYear,
+    semester: row.semester as 1 | 2,
+    credits: row.credits,
+    status: row.status,
+    progress: row.progress,
+    description: row.description,
+    prerequisite: row.prerequisite || undefined,
+    roomNumber: row.room_number || undefined,
+    labLocation: row.lab_location || undefined,
+    tools: row.tools || undefined,
+    syllabus: row.syllabus || [],
+    notes: row.notes || undefined,
+    gradePoints: row.grade_points ?? undefined,
+    isCustom: row.is_custom,
+    pdfAttachments: row.pdf_attachments || undefined,
+    imageAttachments: row.image_attachments || undefined,
+  };
+}
+
+function mapPortalSchedule(row: PortalScheduleRow): WeeklyScheduleRecord {
+  return {
+    id: row.id,
+    courseId: row.course_id || undefined,
+    courseCode: row.course_code,
+    courseTitle: row.course_title,
+    category: row.category,
+    day: row.day,
+    startTime: row.start_time,
+    endTime: row.end_time,
+    location: row.location || undefined,
+    instructorOrNote: row.instructor_or_note || undefined,
+  };
+}
+
+function mapPortalExam(row: PortalExamRow): ExamScheduleRecord {
+  return {
+    id: row.id,
+    period: row.period,
+    courseId: row.course_id || undefined,
+    courseCode: row.course_code,
+    courseTitle: row.course_title,
+    category: row.category,
+    examDate: row.exam_date,
+    startTime: row.start_time,
+    endTime: row.end_time,
+    location: row.location || undefined,
+    seatOrGroup: row.seat_or_group || undefined,
+  };
+}
+
+function toPortalCourseRow(course: CourseRecord): PortalCourseRow {
+  return {
+    id: course.id,
+    code: course.code,
+    title: course.title,
+    english_title: course.englishTitle,
+    category: course.category,
+    year: course.year,
+    semester: course.semester,
+    credits: course.credits,
+    status: course.status,
+    progress: course.progress,
+    description: course.description,
+    prerequisite: course.prerequisite || null,
+    room_number: course.roomNumber || null,
+    lab_location: course.labLocation || null,
+    tools: course.tools || [],
+    syllabus: course.syllabus,
+    notes: course.notes || null,
+    grade_points: course.gradePoints ?? null,
+    is_custom: course.isCustom ?? false,
+    pdf_attachments: course.pdfAttachments || [],
+    image_attachments: course.imageAttachments || [],
+  };
+}
+
+function toPortalScheduleRow(slot: WeeklyScheduleRecord): PortalScheduleRow {
+  return {
+    id: slot.id,
+    course_id: slot.courseId || null,
+    course_code: slot.courseCode,
+    course_title: slot.courseTitle,
+    category: slot.category,
+    day: slot.day,
+    start_time: slot.startTime,
+    end_time: slot.endTime,
+    location: slot.location || null,
+    instructor_or_note: slot.instructorOrNote || null,
+  };
+}
+
+function toPortalExamRow(exam: ExamScheduleRecord): PortalExamRow {
+  return {
+    id: exam.id,
+    period: exam.period,
+    course_id: exam.courseId || null,
+    course_code: exam.courseCode,
+    course_title: exam.courseTitle,
+    category: exam.category,
+    exam_date: exam.examDate,
+    start_time: exam.startTime,
+    end_time: exam.endTime,
+    location: exam.location || null,
+    seat_or_group: exam.seatOrGroup || null,
+  };
+}
+
+type PortalTableName = 'courses' | 'weekly_schedule' | 'exam_schedule';
+
+async function getPortalTableIds(
+  table: PortalTableName
+): Promise<string[]> {
+  const { data, error } = await getSupabaseAdminClient().from(table).select('id');
+  if (error) throw error;
+  return ((data || []) as { id: string }[]).map((row) => row.id);
+}
+
+async function upsertPortalRows<T extends { id: string }>(
+  table: PortalTableName,
+  rows: T[]
+): Promise<void> {
+  if (rows.length === 0) return;
   const { error } = await getSupabaseAdminClient()
+    .from(table)
+    .upsert(rows, { onConflict: 'id' });
+  if (error) throw error;
+}
+
+async function deleteStalePortalRows(
+  table: PortalTableName,
+  existingIds: string[],
+  currentIds: string[]
+): Promise<void> {
+  const currentIdSet = new Set(currentIds);
+  const staleIds = existingIds.filter((id) => !currentIdSet.has(id));
+  if (staleIds.length === 0) return;
+  const { error } = await getSupabaseAdminClient().from(table).delete().in('id', staleIds);
+  if (error) throw error;
+}
+
+async function readPortalStore(): Promise<PortalStore> {
+  const supabase = getSupabaseAdminClient();
+  const [courseResult, scheduleResult, examResult, metadataResult] = await Promise.all([
+    supabase.from('courses').select('*'),
+    supabase.from('weekly_schedule').select('*'),
+    supabase.from('exam_schedule').select('*'),
+    supabase.from('portal_metadata').select('initialized').eq('id', 'current').maybeSingle(),
+  ]);
+  if (courseResult.error) throw courseResult.error;
+  if (scheduleResult.error) throw scheduleResult.error;
+  if (examResult.error) throw examResult.error;
+  if (metadataResult.error) throw metadataResult.error;
+
+  const courseRows = (courseResult.data || []) as PortalCourseRow[];
+  const scheduleRows = (scheduleResult.data || []) as PortalScheduleRow[];
+  const examRows = (examResult.data || []) as PortalExamRow[];
+  const relationalStore: PortalStore = {
+    courses: courseRows.map(mapPortalCourse),
+    weeklySchedule: scheduleRows.map(mapPortalSchedule),
+    examSchedule: examRows.map(mapPortalExam),
+  };
+  if (metadataResult.data?.initialized) return relationalStore;
+
+  const { data: legacyData, error: legacyError } = await supabase
     .from('portal_store')
-    .upsert(
-      { id: 'current', payload: store, updated_at: new Date().toISOString() },
-      { onConflict: 'id' }
-    );
+    .select('payload')
+    .eq('id', 'current')
+    .maybeSingle();
+  if (legacyError) throw legacyError;
+
+  const hasRelationalRows =
+    courseRows.length > 0 || scheduleRows.length > 0 || examRows.length > 0;
+  const initialStore = legacyData?.payload
+    ? normalizePortalStore(legacyData.payload)
+    : hasRelationalRows
+      ? relationalStore
+      : loadSeedData();
+  await writePortalStore(initialStore);
+  return initialStore;
+}
+
+async function writePortalStore(store: PortalStore): Promise<void> {
+  const [courseIds, scheduleIds, examIds] = await Promise.all([
+    getPortalTableIds('courses'),
+    getPortalTableIds('weekly_schedule'),
+    getPortalTableIds('exam_schedule'),
+  ]);
+
+  await upsertPortalRows('courses', store.courses.map(toPortalCourseRow));
+  await upsertPortalRows('weekly_schedule', store.weeklySchedule.map(toPortalScheduleRow));
+  await upsertPortalRows('exam_schedule', store.examSchedule.map(toPortalExamRow));
+
+  await deleteStalePortalRows(
+    'weekly_schedule',
+    scheduleIds,
+    store.weeklySchedule.map((slot) => slot.id)
+  );
+  await deleteStalePortalRows(
+    'exam_schedule',
+    examIds,
+    store.examSchedule.map((exam) => exam.id)
+  );
+  await deleteStalePortalRows(
+    'courses',
+    courseIds,
+    store.courses.map((course) => course.id)
+  );
+
+  const { error } = await getSupabaseAdminClient()
+    .from('portal_metadata')
+    .upsert({ id: 'current', initialized: true }, { onConflict: 'id' });
   if (error) throw error;
 }
 
