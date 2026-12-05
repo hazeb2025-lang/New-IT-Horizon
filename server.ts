@@ -155,8 +155,12 @@ const PORTAL_STORE_PATH = path.join(DATA_DIR, 'portal-store.json');
 const PROGRESS_STORE_PATH = path.join(DATA_DIR, 'student-progress.json');
 const SEED_PATH = path.resolve(__dirname, 'src', 'data', 'portalSeed.json');
 
-const SESSION_SECRET: Buffer = process.env.AUTH_SESSION_SECRET
-  ? Buffer.from(process.env.AUTH_SESSION_SECRET, 'utf8')
+const authSessionSecret = process.env.AUTH_SESSION_SECRET?.trim();
+if (process.env.VERCEL && !authSessionSecret) {
+  throw new Error('AUTH_SESSION_SECRET must be configured in Vercel project settings.');
+}
+const SESSION_SECRET: Buffer = authSessionSecret
+  ? Buffer.from(authSessionSecret, 'utf8')
   : crypto.randomBytes(32);
 
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
@@ -705,7 +709,7 @@ function sanitizeCourseInput(raw: unknown): CourseRecord | null {
   };
 }
 
-async function startServer() {
+async function createApp() {
   const app = express();
   app.use(express.json({ limit: '128kb' }));
 
@@ -1940,13 +1944,21 @@ async function startServer() {
     });
   }
 
-  const port = Number(process.env.PORT) || 3000;
-  app.listen(port, '0.0.0.0', () => {
-    console.log(`Server listening on http://0.0.0.0:${port}`);
-  });
+  return app;
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});
+export const appPromise = createApp();
+
+if (!process.env.VERCEL) {
+  appPromise
+    .then((app) => {
+      const port = Number(process.env.PORT) || 3000;
+      app.listen(port, '0.0.0.0', () => {
+        console.log(`Server listening on http://0.0.0.0:${port}`);
+      });
+    })
+    .catch((err) => {
+      console.error('Failed to start server:', err);
+      process.exit(1);
+    });
+}

@@ -31,3 +31,15 @@ Set `DATABASE_URL` to your PostgreSQL connection string, then run:
 For production, apply committed migrations with `npm run db:deploy`.
 The existing API currently continues to use its JSON stores; switching those
 routes to Prisma is a separate data-migration step.
+
+## Deploy to Vercel
+
+The Vercel API function forwards `/api/*` requests to the existing Express
+routes. In the Vercel project settings, add `SUPERVISOR_EMAIL`,
+`SUPERVISOR_PASSWORD`, and a stable, random `AUTH_SESSION_SECRET` for each
+environment you deploy, then redeploy. Values in a local `.env` file are not
+automatically available to Vercel functions.
+
+The current JSON stores and uploaded files use local disk and are not durable
+on Vercel. Use persistent storage before relying on student accounts, content
+edits, or uploaded files in production.
