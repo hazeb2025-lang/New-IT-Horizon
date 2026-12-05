@@ -1,10 +1,11 @@
 import 'dotenv/config';
 import crypto from 'crypto';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import express from 'express';
-import type { NextFunction, Request, Response } from 'express';
+import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import {
   getSupabaseAdmin,
   getSupabaseHealth,
@@ -119,6 +120,23 @@ interface StudentRecord {
   updatedAt?: string;
 }
 
+interface StudentAccountRow {
+  id: string;
+  username: string;
+  display_name: string;
+  password_hash: string;
+  salt: string;
+  created_at: string;
+  updated_at: string;
+}
+
+interface StudentSummaryRow {
+  id: string;
+  username: string;
+  display_name: string;
+  created_at: string;
+}
+
 interface SupervisorRecord {
   email: string;
   displayName: string;
@@ -147,11 +165,10 @@ interface AuthenticatedRequest extends Request {
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DATA_DIR = path.resolve(__dirname, '.data');
+const DATA_DIR = path.resolve(process.env.VERCEL ? os.tmpdir() : __dirname, '.data');
 const PDF_DIR = path.join(DATA_DIR, 'pdfs');
 const IMAGE_DIR = path.join(DATA_DIR, 'images');
 const STORE_PATH = path.join(DATA_DIR, 'auth-store.json');
-const PORTAL_STORE_PATH = path.join(DATA_DIR, 'portal-store.json');
 const PROGRESS_STORE_PATH = path.join(DATA_DIR, 'student-progress.json');
 const SEED_PATH = path.resolve(__dirname, 'src', 'data', 'portalSeed.json');
 
@@ -244,32 +261,106 @@ function writeAuthStore(store: AuthStore): void {
   writeJsonAtomic(STORE_PATH, store);
 }
 
-function readPortalStore(): PortalStore {
-  try {
-    if (!fs.existsSync(PORTAL_STORE_PATH)) {
-      const seeded = loadSeedData();
-      writeJsonAtomic(PORTAL_STORE_PATH, seeded);
-      return seeded;
-    }
-    const raw = fs.readFileSync(PORTAL_STORE_PATH, 'utf8');
-    const parsed = JSON.parse(raw) as Partial<PortalStore>;
-    const seed = loadSeedData();
-    return {
-      courses: Array.isArray(parsed.courses) ? parsed.courses : seed.courses,
-      weeklySchedule: Array.isArray(parsed.weeklySchedule)
-        ? parsed.weeklySchedule
-        : seed.weeklySchedule,
-      examSchedule: Array.isArray(parsed.examSchedule)
-        ? parsed.examSchedule
-        : seed.examSchedule,
-    };
-  } catch {
-    return loadSeedData();
+function getSupabaseAdminClient() {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    throw new Error('Configure SUPABASE_URL and SUPABASE_SECRET_KEY for persistent storage.');
   }
+  return supabase;
 }
 
-function writePortalStore(store: PortalStore): void {
-  writeJsonAtomic(PORTAL_STORE_PATH, store);
+function mapStudentRow(row: StudentAccountRow): StudentRecord {
+  return {
+    id: row.id,
+    username: row.username,
+    displayName: row.display_name,
+    passwordHash: row.password_hash,
+    salt: row.salt,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+async function findStudentById(id: string): Promise<StudentRecord | null> {
+  const { data, error } = await getSupabaseAdminClient()
+    .from('students')
+    .select('id, username, display_name, password_hash, salt, created_at, updated_at')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? mapStudentRow(data) : null;
+}
+
+async function findStudentByUsername(username: string): Promise<StudentRecord | null> {
+  const { data, error } = await getSupabaseAdminClient()
+    .from('students')
+    .select('id, username, display_name, password_hash, salt, created_at, updated_at')
+    .eq('username', username)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? mapStudentRow(data) : null;
+}
+
+function respondWithStudentStoreError(res: Response, error: unknown): void {
+  console.error('Supabase student account operation failed:', error);
+  res.status(503).json({
+    error: 'تعذر الوصول إلى قاعدة بيانات الطلاب. تحقق من إعدادات Supabase وتشغيل ترحيل قاعدة البيانات.',
+  });
+}
+
+async function readPortalStore(): Promise<PortalStore> {
+  const { data, error } = await getSupabaseAdminClient()
+    .from('portal_store')
+    .select('payload')
+    .eq('id', 'current')
+    .maybeSingle();
+  if (error) throw error;
+
+  if (!data) {
+    const seeded = loadSeedData();
+    await writePortalStore(seeded);
+    return seeded;
+  }
+
+  const parsed =
+    data.payload && typeof data.payload === 'object' && !Array.isArray(data.payload)
+      ? (data.payload as Partial<PortalStore>)
+      : {};
+  const seed = loadSeedData();
+  return {
+    courses: Array.isArray(parsed.courses) ? parsed.courses : seed.courses,
+    weeklySchedule: Array.isArray(parsed.weeklySchedule)
+      ? parsed.weeklySchedule
+      : seed.weeklySchedule,
+    examSchedule: Array.isArray(parsed.examSchedule) ? parsed.examSchedule : seed.examSchedule,
+  };
+}
+
+async function writePortalStore(store: PortalStore): Promise<void> {
+  const { error } = await getSupabaseAdminClient()
+    .from('portal_store')
+    .upsert(
+      { id: 'current', payload: store, updated_at: new Date().toISOString() },
+      { onConflict: 'id' }
+    );
+  if (error) throw error;
+}
+
+function portalRoute(
+  handler: (req: AuthenticatedRequest, res: Response) => Promise<void>
+): RequestHandler {
+  return (req, res, next) => {
+    void handler(req as AuthenticatedRequest, res).catch((error: unknown) => {
+      if (res.headersSent) {
+        next(error);
+        return;
+      }
+      console.error('Supabase portal store operation failed:', error);
+      res.status(503).json({
+        error: 'تعذر حفظ أو قراءة بيانات المواد من Supabase. تحقق من الإعدادات وتشغيل ترحيل قاعدة البيانات.',
+      });
+    });
+  };
 }
 
 function readProgressStore(): StudentProgressStore {
@@ -455,10 +546,9 @@ function getSupervisorMode(store: AuthStore): 'env' | 'claimed' | 'unclaimed' {
   return 'unclaimed';
 }
 
-function verifyActiveAccountForSession(payload: SessionPayload): boolean {
-  const store = readAuthStore();
+async function verifyActiveAccountForSession(payload: SessionPayload): Promise<boolean> {
   if (payload.role === 'student') {
-    const student = store.students.find((s) => s.id === payload.sub);
+    const student = await findStudentById(payload.sub);
     if (!student) return false;
     if (normalizeUsername(student.username) !== normalizeUsername(payload.identifier)) {
       return false;
@@ -470,6 +560,7 @@ function verifyActiveAccountForSession(payload: SessionPayload): boolean {
     return true;
   }
 
+  const store = readAuthStore();
   const mode = getSupervisorMode(store);
   if (mode === 'unclaimed') return false;
   if (mode === 'env') {
@@ -489,7 +580,11 @@ function verifyActiveAccountForSession(payload: SessionPayload): boolean {
   return true;
 }
 
-function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
+async function requireAuth(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     res.status(401).json({ error: 'يرجى تسجيل الدخول أولاً.' });
@@ -497,8 +592,19 @@ function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunctio
   }
   const token = authHeader.slice('Bearer '.length).trim();
   const payload = verifySessionToken(token);
-  if (!payload || !verifyActiveAccountForSession(payload)) {
+  if (!payload) {
     res.status(401).json({ error: 'انتهت صلاحية الجلسة أو تم تحديث بيانات الحساب. يرجى إعادة تسجيل الدخول.' });
+    return;
+  }
+  try {
+    if (!(await verifyActiveAccountForSession(payload))) {
+      res.status(401).json({
+        error: 'انتهت صلاحية الجلسة أو تم تحديث بيانات الحساب. يرجى إعادة تسجيل الدخول.',
+      });
+      return;
+    }
+  } catch (error) {
+    respondWithStudentStoreError(res, error);
     return;
   }
   res.setHeader('Cache-Control', 'private, no-store');
@@ -714,18 +820,26 @@ async function createApp() {
   app.use(express.json({ limit: '128kb' }));
 
   // Auth status (non-sensitive summary)
-  app.get('/api/auth/status', (_req: Request, res: Response) => {
-    const store = readAuthStore();
-    const supervisorMode = getSupervisorMode(store);
-    res.json({
-      supervisorConfigured: supervisorMode !== 'unclaimed',
-      supervisorMode,
-      studentCount: store.students.length,
-    });
+  app.get('/api/auth/status', async (_req: Request, res: Response) => {
+    try {
+      const store = readAuthStore();
+      const supervisorMode = getSupervisorMode(store);
+      const { count, error } = await getSupabaseAdminClient()
+        .from('students')
+        .select('id', { count: 'exact', head: true });
+      if (error) throw error;
+      res.json({
+        supervisorConfigured: supervisorMode !== 'unclaimed',
+        supervisorMode,
+        studentCount: count || 0,
+      });
+    } catch (error) {
+      respondWithStudentStoreError(res, error);
+    }
   });
 
   // Student login (username + password)
-  app.post('/api/auth/student/login', (req: Request, res: Response) => {
+  app.post('/api/auth/student/login', async (req: Request, res: Response) => {
     const body = req.body as Record<string, unknown> | undefined;
     const rawUsername = typeof body?.username === 'string' ? normalizeUsername(body.username) : '';
     const password = typeof body?.password === 'string' ? body.password : '';
@@ -735,32 +849,35 @@ async function createApp() {
       return;
     }
 
-    const store = readAuthStore();
-    const student = store.students.find((s) => normalizeUsername(s.username) === rawUsername);
-    if (!student || !verifyPassword(password, student.salt, student.passwordHash)) {
-      res.status(401).json({
-        error:
-          'اسم المستخدم أو كلمة المرور غير صحيحة. تواصل مع المشرف الأكاديمي في حال نسيان البيانات.',
-      });
-      return;
-    }
+    try {
+      const student = await findStudentByUsername(rawUsername);
+      if (!student || !verifyPassword(password, student.salt, student.passwordHash)) {
+        res.status(401).json({
+          error:
+            'اسم المستخدم أو كلمة المرور غير صحيحة. تواصل مع المشرف الأكاديمي في حال نسيان البيانات.',
+        });
+        return;
+      }
 
-    const token = signSessionToken({
-      sub: student.id,
-      role: 'student',
-      identifier: student.username,
-      displayName: student.displayName,
-    });
-
-    res.json({
-      token,
-      user: {
-        id: student.id,
+      const token = signSessionToken({
+        sub: student.id,
         role: 'student',
-        username: student.username,
+        identifier: student.username,
         displayName: student.displayName,
-      },
-    });
+      });
+
+      res.json({
+        token,
+        user: {
+          id: student.id,
+          role: 'student',
+          username: student.username,
+          displayName: student.displayName,
+        },
+      });
+    } catch (error) {
+      respondWithStudentStoreError(res, error);
+    }
   });
 
   // First-run Supervisor claim (atomic, locked once claimed or env-configured)
@@ -1040,16 +1157,26 @@ async function createApp() {
   app.get(
     '/api/supervisor/students',
     requireSupervisor,
-    (_req: AuthenticatedRequest, res: Response) => {
-      const store = readAuthStore();
-      res.json({
-        students: store.students.map((s) => ({
-          id: s.id,
-          username: s.username,
-          displayName: s.displayName,
-          createdAt: s.createdAt,
-        })),
-      });
+    async (_req: AuthenticatedRequest, res: Response) => {
+      try {
+        const { data, error } = await getSupabaseAdminClient()
+          .from('students')
+          .select('id, username, display_name, created_at')
+          .order('created_at', { ascending: true });
+        if (error) throw error;
+
+        const students: StudentSummaryRow[] = data || [];
+        res.json({
+          students: students.map((student) => ({
+            id: student.id,
+            username: student.username,
+            displayName: student.display_name,
+            createdAt: student.created_at,
+          })),
+        });
+      } catch (error) {
+        respondWithStudentStoreError(res, error);
+      }
     }
   );
 
@@ -1057,7 +1184,7 @@ async function createApp() {
   app.post(
     '/api/supervisor/students',
     requireSupervisor,
-    (req: AuthenticatedRequest, res: Response) => {
+    async (req: AuthenticatedRequest, res: Response) => {
       const body = req.body as Record<string, unknown> | undefined;
       const rawUsername =
         typeof body?.username === 'string' ? normalizeUsername(body.username) : '';
@@ -1083,32 +1210,46 @@ async function createApp() {
         return;
       }
 
-      const store = readAuthStore();
-      if (store.students.some((s) => normalizeUsername(s.username) === rawUsername)) {
-        res.status(409).json({ error: 'اسم المستخدم مسجل مسبقاً لطالب آخر.' });
-        return;
-      }
-
       const { salt, hash } = hashPassword(password);
+      const now = new Date().toISOString();
       const student: StudentRecord = {
-        id: `stu-${crypto.randomUUID()}`,
+        id: crypto.randomUUID(),
         username: rawUsername,
         displayName: rawDisplayName,
         passwordHash: hash,
         salt,
-        createdAt: new Date().toISOString(),
+        createdAt: now,
+        updatedAt: now,
       };
-      store.students.push(student);
-      writeAuthStore(store);
+      try {
+        const { error } = await getSupabaseAdminClient()
+          .from('students')
+          .insert({
+            id: student.id,
+            username: student.username,
+            display_name: student.displayName,
+            password_hash: student.passwordHash,
+            salt: student.salt,
+            created_at: student.createdAt,
+            updated_at: student.updatedAt,
+          });
+        if (error?.code === '23505') {
+          res.status(409).json({ error: 'اسم المستخدم مسجل مسبقاً لطالب آخر.' });
+          return;
+        }
+        if (error) throw error;
 
-      res.status(201).json({
-        student: {
-          id: student.id,
-          username: student.username,
-          displayName: student.displayName,
-          createdAt: student.createdAt,
-        },
-      });
+        res.status(201).json({
+          student: {
+            id: student.id,
+            username: student.username,
+            displayName: student.displayName,
+            createdAt: student.createdAt,
+          },
+        });
+      } catch (error) {
+        respondWithStudentStoreError(res, error);
+      }
     }
   );
 
@@ -1116,7 +1257,7 @@ async function createApp() {
   app.patch(
     '/api/supervisor/students/:id/password',
     requireSupervisor,
-    (req: AuthenticatedRequest, res: Response) => {
+    async (req: AuthenticatedRequest, res: Response) => {
       const targetId = req.params.id;
       const body = req.body as Record<string, unknown> | undefined;
       const password = typeof body?.password === 'string' ? body.password : '';
@@ -1126,19 +1267,27 @@ async function createApp() {
         return;
       }
 
-      const store = readAuthStore();
-      const student = store.students.find((s) => s.id === targetId);
-      if (!student) {
-        res.status(404).json({ error: 'حساب الطالب غير موجود.' });
-        return;
-      }
-
       const { salt, hash } = hashPassword(password);
-      student.salt = salt;
-      student.passwordHash = hash;
-      student.updatedAt = new Date().toISOString();
-      writeAuthStore(store);
-      res.json({ ok: true });
+      try {
+        const { data, error } = await getSupabaseAdminClient()
+          .from('students')
+          .update({
+            salt,
+            password_hash: hash,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', targetId)
+          .select('id')
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) {
+          res.status(404).json({ error: 'حساب الطالب غير موجود.' });
+          return;
+        }
+        res.json({ ok: true });
+      } catch (error) {
+        respondWithStudentStoreError(res, error);
+      }
     }
   );
 
@@ -1146,107 +1295,120 @@ async function createApp() {
   app.delete(
     '/api/supervisor/students/:id',
     requireSupervisor,
-    (req: AuthenticatedRequest, res: Response) => {
+    async (req: AuthenticatedRequest, res: Response) => {
       const targetId = req.params.id;
-      const store = readAuthStore();
-      const before = store.students.length;
-      store.students = store.students.filter((s) => s.id !== targetId);
-      if (store.students.length === before) {
-        res.status(404).json({ error: 'حساب الطالب غير موجود.' });
-        return;
-      }
-      writeAuthStore(store);
+      try {
+        const { data, error } = await getSupabaseAdminClient()
+          .from('students')
+          .delete()
+          .eq('id', targetId)
+          .select('id')
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) {
+          res.status(404).json({ error: 'حساب الطالب غير موجود.' });
+          return;
+        }
 
-      // Clean up student's saved personal progress/notes
-      const progressStore = readProgressStore();
-      if (progressStore[targetId]) {
-        delete progressStore[targetId];
-        writeProgressStore(progressStore);
+        const progressStore = readProgressStore();
+        if (progressStore[targetId]) {
+          delete progressStore[targetId];
+          writeProgressStore(progressStore);
+        }
+        res.json({ ok: true });
+      } catch (error) {
+        respondWithStudentStoreError(res, error);
       }
-
-      res.json({ ok: true });
     }
   );
 
   // --- Shared Portal Data (Read: any authenticated user; Mutate: Supervisor ONLY) ---
-  app.get('/api/portal', requireAuth, (req: AuthenticatedRequest, res: Response) => {
-    const portal = readPortalStore();
-    const authUser = req.authUser!;
+  app.get(
+    '/api/portal',
+    requireAuth,
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
+      const portal = await readPortalStore();
+      const authUser = req.authUser!;
 
-    if (authUser.role === 'student') {
-      const progressStore = readProgressStore();
-      const studentMap = progressStore[authUser.sub] || {};
-      const mergedCourses = portal.courses.map((course) => {
-        const entry = studentMap[course.id];
-        if (!entry) {
-          return { ...course, notes: '' };
-        }
-        const completedSet = Array.isArray(entry.completedSyllabusIds)
-          ? new Set(entry.completedSyllabusIds)
-          : null;
-        return {
-          ...course,
-          status: entry.status ?? course.status,
-          progress: typeof entry.progress === 'number' ? entry.progress : course.progress,
-          gradePoints:
-            entry.gradePoints === null
-              ? undefined
-              : typeof entry.gradePoints === 'number'
-                ? entry.gradePoints
-                : course.gradePoints,
-          notes: typeof entry.notes === 'string' ? entry.notes : '',
-          syllabus: completedSet
-            ? course.syllabus.map((item) => ({
-                ...item,
-                completed: completedSet.has(item.id),
-              }))
-            : course.syllabus,
-        };
-      });
+      if (authUser.role === 'student') {
+        const progressStore = readProgressStore();
+        const studentMap = progressStore[authUser.sub] || {};
+        const mergedCourses = portal.courses.map((course) => {
+          const entry = studentMap[course.id];
+          if (!entry) {
+            return { ...course, notes: '' };
+          }
+          const completedSet = Array.isArray(entry.completedSyllabusIds)
+            ? new Set(entry.completedSyllabusIds)
+            : null;
+          return {
+            ...course,
+            status: entry.status ?? course.status,
+            progress: typeof entry.progress === 'number' ? entry.progress : course.progress,
+            gradePoints:
+              entry.gradePoints === null
+                ? undefined
+                : typeof entry.gradePoints === 'number'
+                  ? entry.gradePoints
+                  : course.gradePoints,
+            notes: typeof entry.notes === 'string' ? entry.notes : '',
+            syllabus: completedSet
+              ? course.syllabus.map((item) => ({
+                  ...item,
+                  completed: completedSet.has(item.id),
+                }))
+              : course.syllabus,
+          };
+        });
+        res.json({
+          courses: mergedCourses,
+          weeklySchedule: portal.weeklySchedule,
+          examSchedule: portal.examSchedule,
+        });
+        return;
+      }
+
+      // Supervisor view: never expose student notes
+      const cleanCourses = portal.courses.map(({ notes: _omit, ...rest }) => rest);
       res.json({
-        courses: mergedCourses,
+        courses: cleanCourses,
         weeklySchedule: portal.weeklySchedule,
         examSchedule: portal.examSchedule,
       });
-      return;
-    }
-
-    // Supervisor view: never expose student notes
-    const cleanCourses = portal.courses.map(({ notes: _omit, ...rest }) => rest);
-    res.json({
-      courses: cleanCourses,
-      weeklySchedule: portal.weeklySchedule,
-      examSchedule: portal.examSchedule,
-    });
-  });
+    })
+  );
 
   // Courses (Supervisor only)
-  app.post('/api/portal/courses', requireSupervisor, (req: AuthenticatedRequest, res: Response) => {
-    const course = sanitizeCourseInput(req.body);
-    if (!course) {
-      res.status(400).json({ error: 'بيانات المادة الدراسية غير صالحة.' });
-      return;
-    }
-    const portal = readPortalStore();
-    if (portal.courses.some((c) => c.id === course.id)) {
-      course.id = `custom-${crypto.randomUUID().slice(0, 8)}`;
-    }
-    portal.courses.unshift(course);
-    writePortalStore(portal);
-    res.status(201).json({ course });
-  });
+  app.post(
+    '/api/portal/courses',
+    requireSupervisor,
+    portalRoute(async (req, res) => {
+      const course = sanitizeCourseInput(req.body);
+      if (!course) {
+        res.status(400).json({ error: 'بيانات المادة الدراسية غير صالحة.' });
+        return;
+      }
+      const portal = await readPortalStore();
+      if (portal.courses.some((c) => c.id === course.id)) {
+        course.id = `custom-${crypto.randomUUID().slice(0, 8)}`;
+      }
+      portal.courses.unshift(course);
+      await writePortalStore(portal);
+      res.status(201).json({ course });
+    })
+  );
 
   app.post(
     '/api/portal/courses/restore',
     requireSupervisor,
-    (req: AuthenticatedRequest, res: Response) => {
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
       const body = req.body as { course?: unknown; index?: unknown } | undefined;
       const course = sanitizeCourseInput(body?.course);
       if (!course) {
         res.status(400).json({ error: 'تعذر استعادة المادة: البيانات غير صالحة.' });
         return;
       }
-      const portal = readPortalStore();
+      const portal = await readPortalStore();
       if (!portal.courses.some((c) => c.id === course.id)) {
         if (Array.isArray(course.pdfAttachments)) {
           course.pdfAttachments = course.pdfAttachments.filter((att) => {
@@ -1265,16 +1427,16 @@ async function createApp() {
           ? Math.max(0, Math.min(portal.courses.length, Math.round(idxRaw)))
           : 0;
         portal.courses.splice(insertAt, 0, course);
-        writePortalStore(portal);
+        await writePortalStore(portal);
       }
       res.json({ courses: portal.courses });
-    }
+    })
   );
 
   app.patch(
     '/api/portal/courses/:id/credits',
     requireSupervisor,
-    (req: AuthenticatedRequest, res: Response) => {
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
       const targetId = req.params.id;
       const body = req.body as { credits?: unknown } | undefined;
       const creditsNum = Number(body?.credits);
@@ -1290,7 +1452,7 @@ async function createApp() {
         return;
       }
 
-      const portal = readPortalStore();
+      const portal = await readPortalStore();
       const target = portal.courses.find((c) => c.id === targetId);
       if (!target) {
         res.status(404).json({ error: 'المادة الدراسية غير موجودة.' });
@@ -1298,21 +1460,21 @@ async function createApp() {
       }
 
       target.credits = creditsNum;
-      writePortalStore(portal);
+      await writePortalStore(portal);
       const { notes: _omit, ...cleanCourse } = target;
       res.json({ course: cleanCourse });
-    }
+    })
   );
 
   app.patch(
     '/api/portal/courses/:id/room',
     requireSupervisor,
-    (req: AuthenticatedRequest, res: Response) => {
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
       const targetId = req.params.id;
       const body = req.body as { roomNumber?: unknown } | undefined;
       const rawRoom = typeof body?.roomNumber === 'string' ? body.roomNumber.trim().slice(0, 60) : '';
 
-      const portal = readPortalStore();
+      const portal = await readPortalStore();
       const target = portal.courses.find((c) => c.id === targetId);
       if (!target) {
         res.status(404).json({ error: 'المادة الدراسية غير موجودة.' });
@@ -1325,18 +1487,18 @@ async function createApp() {
       }
 
       target.roomNumber = rawRoom || undefined;
-      writePortalStore(portal);
+      await writePortalStore(portal);
       const { notes: _omit, ...cleanCourse } = target;
       res.json({ course: cleanCourse });
-    }
+    })
   );
 
   app.delete(
     '/api/portal/courses/:id',
     requireSupervisor,
-    (req: AuthenticatedRequest, res: Response) => {
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
       const targetId = req.params.id;
-      const portal = readPortalStore();
+      const portal = await readPortalStore();
       const target = portal.courses.find((c) => c.id === targetId);
       if (!target) {
         res.status(404).json({ error: 'المادة الدراسية غير موجودة.' });
@@ -1349,25 +1511,25 @@ async function createApp() {
         target.imageAttachments.forEach((att) => deleteImageFileQuietly(att.id, att.mimeType));
       }
       portal.courses = portal.courses.filter((c) => c.id !== targetId);
-      writePortalStore(portal);
+      await writePortalStore(portal);
       res.json({ ok: true });
-    }
+    })
   );
 
   app.post(
     '/api/portal/courses/reset',
     requireSupervisor,
-    (_req: AuthenticatedRequest, res: Response) => {
-      const portal = readPortalStore();
+    portalRoute(async (_req: AuthenticatedRequest, res: Response) => {
+      const portal = await readPortalStore();
       portal.courses.forEach((c) => {
         c.pdfAttachments?.forEach((att) => deletePdfFileQuietly(att.id));
         c.imageAttachments?.forEach((att) => deleteImageFileQuietly(att.id, att.mimeType));
       });
       const seed = loadSeedData();
       portal.courses = seed.courses;
-      writePortalStore(portal);
+      await writePortalStore(portal);
       res.json({ courses: portal.courses });
-    }
+    })
   );
 
   // Course PDF Attachments (Upload/Delete: Supervisor ONLY; View/Download: Any Authenticated User)
@@ -1375,9 +1537,9 @@ async function createApp() {
     '/api/portal/courses/:id/pdfs',
     requireSupervisor,
     express.raw({ type: 'application/pdf', limit: '15mb' }),
-    (req: AuthenticatedRequest, res: Response) => {
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
       const courseId = req.params.id;
-      const portal = readPortalStore();
+      const portal = await readPortalStore();
       const course = portal.courses.find((c) => c.id === courseId);
       if (!course) {
         res.status(404).json({ error: 'المادة الدراسية غير موجودة.' });
@@ -1427,22 +1589,22 @@ async function createApp() {
       };
 
       course.pdfAttachments = [...(course.pdfAttachments || []), attachment];
-      writePortalStore(portal);
+      await writePortalStore(portal);
 
       res.status(201).json({ attachment });
-    }
+    })
   );
 
   app.delete(
     '/api/portal/courses/:courseId/pdfs/:pdfId',
     requireSupervisor,
-    (req: AuthenticatedRequest, res: Response) => {
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
       const { courseId, pdfId } = req.params;
       if (!SAFE_PDF_ID_RE.test(pdfId)) {
         res.status(400).json({ error: 'معرّف الملف غير صالح.' });
         return;
       }
-      const portal = readPortalStore();
+      const portal = await readPortalStore();
       const course = portal.courses.find((c) => c.id === courseId);
       if (!course) {
         res.status(404).json({ error: 'المادة الدراسية غير موجودة.' });
@@ -1454,16 +1616,16 @@ async function createApp() {
         res.status(404).json({ error: 'الملف غير موجود.' });
         return;
       }
-      writePortalStore(portal);
+      await writePortalStore(portal);
       deletePdfFileQuietly(pdfId);
       res.json({ ok: true });
-    }
+    })
   );
 
   app.get(
     '/api/portal/pdfs/:pdfId',
     requireAuth,
-    (req: AuthenticatedRequest, res: Response) => {
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
       const { pdfId } = req.params;
       const targetPath = resolvePdfFilePath(pdfId);
       if (!targetPath) {
@@ -1471,7 +1633,7 @@ async function createApp() {
         return;
       }
 
-      const portal = readPortalStore();
+      const portal = await readPortalStore();
       const existsInCourse = portal.courses.some((c) =>
         (c.pdfAttachments || []).some((att) => att.id === pdfId)
       );
@@ -1484,7 +1646,7 @@ async function createApp() {
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Cache-Control', 'private, no-store');
       res.sendFile(targetPath);
-    }
+    })
   );
 
   // Course Image Attachments (Upload/Delete: Supervisor ONLY; View/Download: Any Authenticated User)
@@ -1495,9 +1657,9 @@ async function createApp() {
       type: ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'],
       limit: '10mb',
     }),
-    (req: AuthenticatedRequest, res: Response) => {
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
       const courseId = req.params.id;
-      const portal = readPortalStore();
+      const portal = await readPortalStore();
       const course = portal.courses.find((c) => c.id === courseId);
       if (!course) {
         res.status(404).json({ error: 'المادة الدراسية غير موجودة.' });
@@ -1553,22 +1715,22 @@ async function createApp() {
       };
 
       course.imageAttachments = [...(course.imageAttachments || []), attachment];
-      writePortalStore(portal);
+      await writePortalStore(portal);
 
       res.status(201).json({ attachment });
-    }
+    })
   );
 
   app.delete(
     '/api/portal/courses/:courseId/images/:imageId',
     requireSupervisor,
-    (req: AuthenticatedRequest, res: Response) => {
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
       const { courseId, imageId } = req.params;
       if (!SAFE_IMAGE_ID_RE.test(imageId)) {
         res.status(400).json({ error: 'معرّف الصورة غير صالح.' });
         return;
       }
-      const portal = readPortalStore();
+      const portal = await readPortalStore();
       const course = portal.courses.find((c) => c.id === courseId);
       if (!course) {
         res.status(404).json({ error: 'المادة الدراسية غير موجودة.' });
@@ -1582,23 +1744,23 @@ async function createApp() {
       course.imageAttachments = (course.imageAttachments || []).filter(
         (att) => att.id !== imageId
       );
-      writePortalStore(portal);
+      await writePortalStore(portal);
       deleteImageFileQuietly(imageId, existing.mimeType);
       res.json({ ok: true });
-    }
+    })
   );
 
   app.get(
     '/api/portal/images/:imageId',
     requireAuth,
-    (req: AuthenticatedRequest, res: Response) => {
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
       const { imageId } = req.params;
       if (!SAFE_IMAGE_ID_RE.test(imageId)) {
         res.status(400).json({ error: 'معرّف الصورة غير صالح.' });
         return;
       }
 
-      const portal = readPortalStore();
+      const portal = await readPortalStore();
       let matchedAttachment: CourseImageAttachment | undefined;
       for (const course of portal.courses) {
         matchedAttachment = (course.imageAttachments || []).find((att) => att.id === imageId);
@@ -1620,40 +1782,40 @@ async function createApp() {
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Cache-Control', 'private, no-store');
       res.sendFile(targetPath);
-    }
+    })
   );
 
   // Weekly Schedule (Supervisor only)
   app.post(
     '/api/portal/schedule',
     requireSupervisor,
-    (req: AuthenticatedRequest, res: Response) => {
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
       const slotData = sanitizeScheduleInput(req.body);
       if (!slotData) {
         res.status(400).json({ error: 'بيانات حصة الجدول الأسبوعي غير صالحة.' });
         return;
       }
-      const portal = readPortalStore();
+      const portal = await readPortalStore();
       const newSlot: WeeklyScheduleRecord = {
         ...slotData,
         id: `sch-${crypto.randomUUID().slice(0, 8)}`,
       };
       portal.weeklySchedule.push(newSlot);
-      writePortalStore(portal);
+      await writePortalStore(portal);
       res.status(201).json({ slot: newSlot });
-    }
+    })
   );
 
   app.put(
     '/api/portal/schedule/:id',
     requireSupervisor,
-    (req: AuthenticatedRequest, res: Response) => {
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
       const slotData = sanitizeScheduleInput(req.body);
       if (!slotData) {
         res.status(400).json({ error: 'بيانات حصة الجدول الأسبوعي غير صالحة.' });
         return;
       }
-      const portal = readPortalStore();
+      const portal = await readPortalStore();
       const idx = portal.weeklySchedule.findIndex((s) => s.id === req.params.id);
       if (idx === -1) {
         res.status(404).json({ error: 'الحصة غير موجودة في الجدول.' });
@@ -1661,31 +1823,31 @@ async function createApp() {
       }
       const updated: WeeklyScheduleRecord = { ...slotData, id: req.params.id };
       portal.weeklySchedule[idx] = updated;
-      writePortalStore(portal);
+      await writePortalStore(portal);
       res.json({ slot: updated });
-    }
+    })
   );
 
   app.delete(
     '/api/portal/schedule/:id',
     requireSupervisor,
-    (req: AuthenticatedRequest, res: Response) => {
-      const portal = readPortalStore();
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
+      const portal = await readPortalStore();
       const before = portal.weeklySchedule.length;
       portal.weeklySchedule = portal.weeklySchedule.filter((s) => s.id !== req.params.id);
       if (portal.weeklySchedule.length === before) {
         res.status(404).json({ error: 'الحصة غير موجودة في الجدول.' });
         return;
       }
-      writePortalStore(portal);
+      await writePortalStore(portal);
       res.json({ ok: true });
-    }
+    })
   );
 
   app.post(
     '/api/portal/schedule/restore',
     requireSupervisor,
-    (req: AuthenticatedRequest, res: Response) => {
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
       const body = req.body as { item?: unknown; index?: unknown } | undefined;
       const itemRaw = body?.item as Record<string, unknown> | undefined;
       const slotData = sanitizeScheduleInput(itemRaw);
@@ -1697,58 +1859,58 @@ async function createApp() {
         typeof itemRaw?.id === 'string' && /^[a-zA-Z0-9_-]{3,64}$/.test(itemRaw.id)
           ? itemRaw.id
           : `sch-${crypto.randomUUID().slice(0, 8)}`;
-      const portal = readPortalStore();
+      const portal = await readPortalStore();
       if (!portal.weeklySchedule.some((s) => s.id === id)) {
         const idxRaw = Number(body?.index);
         const insertAt = Number.isFinite(idxRaw)
           ? Math.max(0, Math.min(portal.weeklySchedule.length, Math.round(idxRaw)))
           : portal.weeklySchedule.length;
         portal.weeklySchedule.splice(insertAt, 0, { ...slotData, id });
-        writePortalStore(portal);
+        await writePortalStore(portal);
       }
       res.json({ weeklySchedule: portal.weeklySchedule });
-    }
+    })
   );
 
   app.post(
     '/api/portal/schedule/reset',
     requireSupervisor,
-    (_req: AuthenticatedRequest, res: Response) => {
-      const portal = readPortalStore();
+    portalRoute(async (_req: AuthenticatedRequest, res: Response) => {
+      const portal = await readPortalStore();
       const seed = loadSeedData();
       portal.weeklySchedule = seed.weeklySchedule;
-      writePortalStore(portal);
+      await writePortalStore(portal);
       res.json({ weeklySchedule: portal.weeklySchedule });
-    }
+    })
   );
 
   // Exam Schedules (Supervisor only)
-  app.post('/api/portal/exams', requireSupervisor, (req: AuthenticatedRequest, res: Response) => {
+  app.post('/api/portal/exams', requireSupervisor, portalRoute(async (req, res) => {
     const examData = sanitizeExamInput(req.body);
     if (!examData) {
       res.status(400).json({ error: 'بيانات الاختبار غير صالحة.' });
       return;
     }
-    const portal = readPortalStore();
+    const portal = await readPortalStore();
     const newExam: ExamScheduleRecord = {
       ...examData,
       id: `ex-${crypto.randomUUID().slice(0, 8)}`,
     };
     portal.examSchedule.push(newExam);
-    writePortalStore(portal);
+    await writePortalStore(portal);
     res.status(201).json({ exam: newExam });
-  });
+  }));
 
   app.put(
     '/api/portal/exams/:id',
     requireSupervisor,
-    (req: AuthenticatedRequest, res: Response) => {
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
       const examData = sanitizeExamInput(req.body);
       if (!examData) {
         res.status(400).json({ error: 'بيانات الاختبار غير صالحة.' });
         return;
       }
-      const portal = readPortalStore();
+      const portal = await readPortalStore();
       const idx = portal.examSchedule.findIndex((ex) => ex.id === req.params.id);
       if (idx === -1) {
         res.status(404).json({ error: 'الاختبار غير موجود.' });
@@ -1756,31 +1918,31 @@ async function createApp() {
       }
       const updated: ExamScheduleRecord = { ...examData, id: req.params.id };
       portal.examSchedule[idx] = updated;
-      writePortalStore(portal);
+      await writePortalStore(portal);
       res.json({ exam: updated });
-    }
+    })
   );
 
   app.delete(
     '/api/portal/exams/:id',
     requireSupervisor,
-    (req: AuthenticatedRequest, res: Response) => {
-      const portal = readPortalStore();
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
+      const portal = await readPortalStore();
       const before = portal.examSchedule.length;
       portal.examSchedule = portal.examSchedule.filter((ex) => ex.id !== req.params.id);
       if (portal.examSchedule.length === before) {
         res.status(404).json({ error: 'الاختبار غير موجود.' });
         return;
       }
-      writePortalStore(portal);
+      await writePortalStore(portal);
       res.json({ ok: true });
-    }
+    })
   );
 
   app.post(
     '/api/portal/exams/restore',
     requireSupervisor,
-    (req: AuthenticatedRequest, res: Response) => {
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
       const body = req.body as { item?: unknown; index?: unknown } | undefined;
       const itemRaw = body?.item as Record<string, unknown> | undefined;
       const examData = sanitizeExamInput(itemRaw);
@@ -1792,39 +1954,39 @@ async function createApp() {
         typeof itemRaw?.id === 'string' && /^[a-zA-Z0-9_-]{3,64}$/.test(itemRaw.id)
           ? itemRaw.id
           : `ex-${crypto.randomUUID().slice(0, 8)}`;
-      const portal = readPortalStore();
+      const portal = await readPortalStore();
       if (!portal.examSchedule.some((ex) => ex.id === id)) {
         const idxRaw = Number(body?.index);
         const insertAt = Number.isFinite(idxRaw)
           ? Math.max(0, Math.min(portal.examSchedule.length, Math.round(idxRaw)))
           : portal.examSchedule.length;
         portal.examSchedule.splice(insertAt, 0, { ...examData, id });
-        writePortalStore(portal);
+        await writePortalStore(portal);
       }
       res.json({ examSchedule: portal.examSchedule });
-    }
+    })
   );
 
   app.post(
     '/api/portal/exams/reset',
     requireSupervisor,
-    (_req: AuthenticatedRequest, res: Response) => {
-      const portal = readPortalStore();
+    portalRoute(async (_req: AuthenticatedRequest, res: Response) => {
+      const portal = await readPortalStore();
       const seed = loadSeedData();
       portal.examSchedule = seed.examSchedule;
-      writePortalStore(portal);
+      await writePortalStore(portal);
       res.json({ examSchedule: portal.examSchedule });
-    }
+    })
   );
 
   // Student-only Personal Notes & Study Progress
   app.put(
     '/api/student/progress/:courseId',
     requireStudent,
-    (req: AuthenticatedRequest, res: Response) => {
+    portalRoute(async (req: AuthenticatedRequest, res: Response) => {
       const studentId = req.authUser!.sub;
       const courseId = req.params.courseId;
-      const portal = readPortalStore();
+      const portal = await readPortalStore();
       if (!portal.courses.some((c) => c.id === courseId)) {
         res.status(404).json({ error: 'المادة الدراسية غير موجودة.' });
         return;
@@ -1865,7 +2027,7 @@ async function createApp() {
       progressStore[studentId][courseId] = next;
       writeProgressStore(progressStore);
       res.json({ ok: true, progress: next });
-    }
+    })
   );
 
   // --- Supabase Server Integration Routes (@supabase/server) ---
@@ -1905,7 +2067,16 @@ async function createApp() {
         return;
       }
 
-      const portal = readPortalStore();
+      let portal: PortalStore;
+      try {
+        portal = await readPortalStore();
+      } catch (error) {
+        console.error('Supabase portal snapshot read failed:', error);
+        res.status(503).json({
+          error: 'تعذر قراءة بيانات المواد من Supabase. تحقق من الإعدادات وتشغيل ترحيل قاعدة البيانات.',
+        });
+        return;
+      }
       const { error } = await supabaseAdmin.from('portal_snapshots').insert({
         snapshot_id: `snap-${crypto.randomUUID().slice(0, 8)}`,
         courses_count: portal.courses.length,
